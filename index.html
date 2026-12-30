@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Snakes</title>
+<!-- the card shown when the link is sent in WhatsApp and similar apps; the picture needs its full address -->
+<meta name="description" content="משחק נחשים עם חברים, ישר בדפדפן">
+<meta property="og:type" content="website">
+<meta property="og:title" content="snakes">
+<meta property="og:description" content="משחק נחשים עם חברים, ישר בדפדפן">
+<meta property="og:image" content="https://ux3405ca-dev.github.io/snakes/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 23c8 4 6-13 13-9 4 2 6-2 6-5' fill='none' stroke='%23ff9f6b' stroke-width='6' stroke-linecap='round'/></svg>">
 <style>
 :root{--ink:#14121d;--panel:#1c1a26f8;--line:#ffffff17;--text:#f3f1f8;--dim:#a9a3bd;--sun:#ff9f6b;--glide:.7s cubic-bezier(.45,.05,.15,1);--on-sun:color-mix(in srgb,var(--sun) 16%,#000);--coral:#ff7a5c;--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Ubuntu,"Noto Sans Hebrew",Cantarell,system-ui,sans-serif}
@@ -670,7 +680,7 @@ function handle(m) {
       game.marks = game.marks.filter(k => k.death && m.code === game.code);   // back in the same room: keep pointing at where I died
       Object.assign(game, { on: true, alive: true, id: m.id, wr: m.wr, code: m.code || '', offset: null, off: null, snaps: [], eats: [], bursts: [], mass: 0, lb: null, kills: 0, follow: 0, pile: null, life: (game.life || 0) + 1 }); game.pals.clear();
       game.foods.clear(); game.info.clear(); game.err.clear(); game.calm.clear(); game.len.clear(); game.ghosts.clear(); game.came.clear(); game.dead.clear(); hist = []; sentAim = null;
-      $('feed').textContent = ''; $('lb').textContent = ''; $('invite').textContent = say(`קוד חדר: ${iso(game.code)} · הזמנת חבר`, `Room ${game.code} · Invite a friend`); $('invite').hidden = !game.code;
+      $('feed').textContent = ''; $('lb').textContent = ''; $('invite').textContent = say('הזמנת חבר', 'Invite a friend'); $('invite').hidden = !game.code;
       $('death').hidden = true; $('hud').hidden = false; $('boostBtn').hidden = !matchMedia('(pointer:coarse)').matches; $('keys').hidden = !S.keys; showPanel(false); sfx.start();
       document.activeElement && document.activeElement.blur();
       break;
