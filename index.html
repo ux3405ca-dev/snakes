@@ -16,6 +16,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#14121d">
+<meta name="apple-mobile-web-app-title" content="snakes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 146 146'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ff9a62'/%3E%3Cstop offset='0.167' stop-color='%23ff6f7d'/%3E%3Cstop offset='0.333' stop-color='%23b14f9e'/%3E%3Cstop offset='0.5' stop-color='%236d3f9c'/%3E%3Cstop offset='0.667' stop-color='%23b14f9e'/%3E%3Cstop offset='0.833' stop-color='%23ff6f7d'/%3E%3Cstop offset='1' stop-color='%23ff9a62'/%3E%3C/linearGradient%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M92 26C74 6 26 6 25 37C24 66 92 56 92 88C92 120 38 122 12 104' stroke='%234a1c48' stroke-width='38'/%3E%3Cpath d='M92 26C74 6 26 6 25 37C24 66 92 56 92 88C92 120 38 122 12 104' stroke='url(%23g)' stroke-width='32'/%3E%3C/g%3E%3Ccircle cx='92' cy='26' r='24' fill='%23ff9f6b' stroke='%234a1c48' stroke-width='5'/%3E%3Ccircle cx='98.4' cy='13.9' r='8.6' fill='%23fff'/%3E%3Ccircle cx='101.5' cy='13.4' r='4.6' fill='%2314121d'/%3E%3Ccircle cx='101.7' cy='35.7' r='8.6' fill='%23fff'/%3E%3Ccircle cx='104.8' cy='35.2' r='4.6' fill='%2314121d'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#14121d;--panel:#1c1a26f8;--line:#ffffff17;--text:#f3f1f8;--dim:#a9a3bd;--sun:#ff9f6b;--glide:.7s cubic-bezier(.45,.05,.15,1);--on-sun:color-mix(in srgb,var(--sun) 16%,#000);--coral:#ff7a5c;--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Ubuntu,"Noto Sans Hebrew",Cantarell,system-ui,sans-serif}
@@ -147,6 +151,11 @@ input[type=range]{accent-color:var(--sun)}
 #zoom i::after{content:"";position:absolute;left:var(--at);top:-3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--sun)}
 #zoom b{font-weight:600;min-width:34px}
 @media (max-width:700px){#back{inset:auto 8px 8px 8px;width:auto;max-width:none;height:76vh}#panel:not(.home){inset:calc(24vh - 8px) 8px auto 8px;width:auto;max-width:none}.home #playBox{grid-template-columns:min(300px,86vw)}.home #name,.home #play{grid-column:1}#panel:not(.home) #top{padding:18px 18px 12px}#body{padding:14px 18px}#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:120px}}
+/* phones: the leaderboard needs the right side, so buttons that don't fit beside it move to a second row */
+@media (max-width:480px){#lb{width:134px}#bar{flex-wrap:wrap;max-width:calc(100vw - 172px)}#feed{top:108px}}
+@media (max-height:480px){#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:116px;width:76px;height:76px}}   /* a phone held sideways */
+/* installed on a phone with a notch or a home bar: keep everything clear of them */
+#hud{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#corner{margin:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -223,7 +232,8 @@ const EN = { 'תפריט': 'Menu', 'לחיצה מעתיקה קישור. חבר �
 const say = (he, en) => (S.lang === 'en' ? en : he), tr = s => say(s, EN[s] ?? s);
 
 // ================================================================ settings
-const DEFAULTS = { lang: 'he', name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
+const DEFAULTS = { lang: /^(he|iw)\b/i.test(navigator.language) ? 'he' : 'en',   // the device's language, until someone presses the language button
+   name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
   view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, muted: false };
 // Classic colours: hue, saturation, lightness, name. Only the hue is sent to the server.
 const ACCENTS = [['#ffc857', 'זהב'], ['#ff9f6b', 'אפרסק'], ['#ff8fa3', 'ורוד'], ['#c9a2ff', 'סגול'], ['#7cc4ff', 'תכלת'], ['#56e0c8', 'טורקיז'], ['#b5e655', 'ליים']];
@@ -1297,8 +1307,14 @@ addEventListener('keydown', e => {
   else if ((e.code === 'Space' || e.code === 'ArrowUp') && game.alive) { if (!e.repeat) boost = true; e.preventDefault(); }
 });
 addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp') boost = false; });
-let held = false;
-const touch = e => { e.preventDefault(); const t = e.targetTouches[0]; if (t) aimFrom(t.clientX, t.clientY); boost = held || e.targetTouches.length > 1; };
+// Touch: a finger steers. Tap, then touch again and hold: boost until the finger lifts. A second finger or the button boosts too.
+let held = false, again2 = false, tap = { at: -1e9, x: 0, y: 0 }, downAt = 0;
+const touch = e => {
+  e.preventDefault(); const t = e.targetTouches[0], n = performance.now(), c = e.changedTouches[0];
+  if (e.type === 'touchstart' && e.targetTouches.length === 1) { again2 = n - tap.at < 320 && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) < 90; downAt = n; }
+  if (!t) { again2 = false; tap = { at: e.type === 'touchend' && n - downAt < 260 ? n : -1e9, x: c.clientX, y: c.clientY }; }
+  if (t) aimFrom(t.clientX, t.clientY); boost = held || again2 || e.targetTouches.length > 1;
+};
 for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) cv.addEventListener(ev, touch, { passive: false });
 $('boostBtn').addEventListener('pointerdown', () => { held = boost = true; });
 for (const ev of ['pointerup', 'pointercancel']) $('boostBtn').addEventListener(ev, () => { held = boost = false; });
@@ -1374,6 +1390,15 @@ $('resume').onclick = () => showPanel(false);
 $('leave').onclick = $('toMenu').onclick = () => { sendGame({ t: 'leave' }); leaveGame(); };
 let againAt = 0;
 $('again').onclick = () => { const n = performance.now(); if (n - againAt < 2000) return; againAt = n; join(game.code ? { code: game.code } : {}); };   // one request per press, however often it is hit
+// Installing as an app: the browser says when it can, and the settings then show a button. iPhones have no such signal, only a menu item.
+let installer = null; const isApp = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true, isIos = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (tab === 'assist') renderTab(); });
+addEventListener('appinstalled', () => { installer = null; if (tab === 'assist') renderTab(); });
+function installRow() {
+  if (isApp() || !installer && !isIos) return [];
+  return [row(say('התקנה כאפליקציה', 'Install as an app'), installer ? say('סמל משלו, בלי שורת הכתובת', 'Its own icon, without the address bar') : say('בתפריט השיתוף של הדפדפן: הוספה למסך הבית', "In the browser's share menu: Add to Home Screen"),
+    installer ? el('button', { type: 'button', className: 'btn', textContent: say('התקנה', 'Install'), async onclick() { const p = installer; installer = null; p.prompt(); await p.userChoice; renderTab(); } }) : '')];
+}
 $('invite').onclick = () => { const u = new URL(location.href); u.search = '?room=' + game.code; u.hash = ''; navigator.clipboard.writeText(u.href).then(() => toast(say('הקישור הועתק. חבר שיפתח אותו ייכנס לחדר הזה', 'Link copied. A friend who opens it joins this room'), 3000), () => toast(u.href, 6000)); };
 { const c = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); if (/^[A-Z0-9]{4}$/.test(c)) { $('code').value = c; showRooms(true); } }
 
@@ -1432,7 +1457,7 @@ function renderTab() {
       row(say('עוצמת קול', 'Volume'), volumeNote(), volumeRange()),
       row(say('עזרים על המסך', 'On-screen help'), say('חצים לאוכל, שלושת הגדולים במפה ורשימת המקשים. בזמן המשחק: M לשלושת הגדולים, H למקשים.', 'Food arrows, the top 3 on the map and the key list. During a match: M for the top 3, H for the keys.'), aids),
       head('חברים', 'Friends'), pals, note('כותבים את שמות הנחשים שלהם, עם פסיק ביניהם. כל חבר מקבל צבע וכוכב, ולחיצה על השם שלו ליד המפה מציגה חץ אליו.', "Type their snake names with commas between them. Each friend gets a colour and a star, and clicking their name by the map shows an arrow to them."),
-      el('details', { id: 'more', open: !!open }, el('summary', { textContent: say('מתקדם', 'Advanced') }),
+      ...installRow(), el('details', { id: 'more', open: !!open }, el('summary', { textContent: say('מתקדם', 'Advanced') }),
         row(say('חדות', 'Sharpness'), say('אם המשחק מגמגם, כדאי להוריד', 'Lower it if the game stutters'), sel('res', { auto: say('אוטומטית', 'Automatic'), sharp: say('הכי חדה', 'Sharpest'), fast: say('הכי מהירה', 'Fastest') })),
         row(say('הצגת FPS ופינג', 'Show FPS and ping'), '', sw('fps')), row(say('הצגת השם שלי', 'Show my name'), '', sw('myName')),
         row(say('סימון ראש של יריב קרוב', "Mark nearby rivals' heads"), say('עיגול אדום וחץ מראים לאן הראש שלו כבר הגיע', 'A red circle and arrow show where the head already is'), sw('heads')),
