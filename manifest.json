@@ -1,9 +1,9 @@
 {
   "name": "snakes",
   "short_name": "snakes",
-  "description": "משחק נחשים עם חברים",
-  "lang": "he",
-  "dir": "rtl",
+  "description": "Play snakes with friends",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
