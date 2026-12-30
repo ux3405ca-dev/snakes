@@ -212,7 +212,7 @@ const EN = { 'תפריט': 'Menu', 'לחיצה מעתיקה קישור. חבר �
   'טורבו': 'Boost', 'זום': 'Zoom', 'איפוס הזום': 'Reset zoom', 'שלושת הגדולים במפה': 'Top 3 on the map', 'השתקת הצלילים': 'Mute sounds', 'הסתרת הרשימה': 'Hide this list',
   'השם שלך': 'Your name', 'שחק': 'Play', 'משחק עם חברים': 'Play with friends', 'קוד חדר': 'Room code', 'הצטרפות': 'Join', 'חדר פרטי חדש': 'New private room', 'מתחברים…': 'Connecting…',
   'חזרה למשחק': 'Back to the game', 'יציאה מהמשחק': 'Leave game', 'התאמה אישית': 'Customize', 'הגדרות': 'Settings', 'חזרה למסך הראשון': 'Back to start', 'עוד סיבוב': 'Play again', 'רווח': 'Space',
-  'נחש': 'Snake', 'זירה': 'Arena', 'אורח': 'Guest',
+  'נחש': 'Snake', 'זירה': 'Arena',
   'זהב': 'Gold', 'אפרסק': 'Peach', 'ורוד': 'Pink', 'סגול': 'Purple', 'תכלת': 'Sky', 'טורקיז': 'Turquoise', 'ליים': 'Lime', 'ענבר': 'Amber', 'כתום': 'Orange', 'אדום': 'Red', 'מג׳נטה': 'Magenta', 'אינדיגו': 'Indigo', 'כחול': 'Blue', 'אזמרגד': 'Emerald', 'ירוק עלה': 'Leaf green', 'חימר': 'Clay', 'כסוף': 'Silver',
   'פופ קצר': 'Short pop', 'פופ רך': 'Soft pop', 'בועה': 'Bubble', 'פופ עמוק': 'Deep pop', 'נקישה עדינה': 'Light tick', 'הצליל הקודם': 'The old sound', 'בלי צליל': 'No sound',
   'קלאסי': 'Classic', 'שקיעה': 'Sunset', 'טיגריס': 'Tiger', 'זברה': 'Zebra', 'נמר': 'Leopard', 'ג׳ירפה': 'Giraffe', 'פרה': 'Cow', 'חיפושית': 'Ladybug', 'קוי': 'Koi', 'דרקון': 'Dragon', 'פיצה': 'Pizza', 'דונאט': 'Donut', 'חלת דבש': 'Honeycomb', 'לבבות': 'Hearts', 'פרחים': 'Flowers', 'מירוץ': 'Racing', 'גלקסיה': 'Galaxy', 'זוהר הקוטב': 'Aurora', 'ברק': 'Lightning', 'חצים': 'Arrows', 'גלים': 'Waves', 'חד־קרן': 'Unicorn', 'בצבע שלך': 'In your colour', 'חיות': 'Animals', 'טעים': 'Tasty', 'זוהר': 'Glowing', 'דוגמאות': 'Patterns', 'רקע': 'Background', 'אוכל': 'Food',
@@ -658,7 +658,7 @@ function openGame(url, tk) {   // the main server can hand a match over to a reg
 function join(extra = {}) {
   S.name = $('name').value.trim().slice(0, 16); save();
   const reg = lobby && lobby.regions && lobby.regions[0];
-  send({ t: 'joinFree', region: reg ? reg.id : 'us', name: S.name || tr('אורח'), skin: CLASSIC_ID, hue: Math.round(mySkinHue()), ...extra });
+  send({ t: 'joinFree', region: reg ? reg.id : 'us', name: S.name || 'Guest', skin: CLASSIC_ID, hue: Math.round(mySkinHue()), ...extra });
 }
 let coins = null;
 const setCoins = n => { coins = n; if ($('coins')) $('coins').textContent = n.toLocaleString(); };
@@ -1219,7 +1219,7 @@ function renderLb() {
     const pal = id !== game.id && friends.get(norm(name)), li = el('li', { className: id === game.id ? 'me' : '' }, el('i', { textContent: i + 1 }), el('span', { textContent: (pal ? '★ ' : '') + name }), el('b', { textContent: mass.toLocaleString() }));
     const c = id === game.id ? '' : MEDAL[i] || pal; if (c) { li.style.color = c; li.firstChild.style.color = c; } return li;
   }));
-  if (game.alive && rank && !top.some(r => r[0] === game.id)) $('lb').append(el('li', { className: 'me' }, el('i', { textContent: rank }), el('span', { textContent: S.name || tr('אורח') }), el('b', { textContent: game.mass.toLocaleString() })));
+  if (game.alive && rank && !top.some(r => r[0] === game.id)) $('lb').append(el('li', { className: 'me' }, el('i', { textContent: rank }), el('span', { textContent: S.name || 'Guest' }), el('b', { textContent: game.mass.toLocaleString() })));
   $('rank').textContent = game.alive && rank ? say(`מקום ${rank} מתוך ${n}`, `${rank} of ${n}`) + (best.len ? say(` · שיא ${best.len.toLocaleString()}`, ` · best ${best.len.toLocaleString()}`) : '') : '';
   if (game.alive) record();
   $('keys').hidden = !S.keys;
