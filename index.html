@@ -24,7 +24,7 @@
 <style>
 :root{--ink:#14121d;--panel:#1c1a26f8;--line:#ffffff17;--text:#f3f1f8;--dim:#a9a3bd;--sun:#ff9f6b;--glide:.7s cubic-bezier(.45,.05,.15,1);--on-sun:color-mix(in srgb,var(--sun) 16%,#000);--coral:#ff7a5c;--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Ubuntu,"Noto Sans Hebrew",Cantarell,system-ui,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:15px/1.45 var(--font)}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--ink);color:var(--text);font:15px/1.45 var(--font)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--sun);outline-offset:2px}
@@ -150,12 +150,22 @@ input[type=range]{accent-color:var(--sun)}
 #zoom i::before{content:"";position:absolute;left:var(--live);top:-3px;width:1px;height:8px;background:#ffffff80}
 #zoom i::after{content:"";position:absolute;left:var(--at);top:-3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--sun)}
 #zoom b{font-weight:600;min-width:34px}
-@media (max-width:700px){#back{inset:auto 8px 8px 8px;width:auto;max-width:none;height:76vh}#panel:not(.home){inset:calc(24vh - 8px) 8px auto 8px;width:auto;max-width:none}.home #playBox{grid-template-columns:min(300px,86vw)}.home #name,.home #play{grid-column:1}#panel:not(.home) #top{padding:18px 18px 12px}#body{padding:14px 18px}#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:120px}}
+@media (max-width:700px){.home #playBox{grid-template-columns:min(300px,86vw)}.home #name,.home #play{grid-column:1}#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:120px}}
 /* phones: the leaderboard needs the right side, so buttons that don't fit beside it move to a second row */
 @media (max-width:480px){#lb{width:134px}#bar{flex-wrap:wrap;max-width:calc(100vw - 172px)}#feed{top:108px}}
-@media (max-height:480px){#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:116px;width:76px;height:76px}}   /* a phone held sideways */
+@media (max-height:480px){#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:116px;width:76px;height:76px}#nav{bottom:10px}.home #status{display:none}}   /* a phone held sideways */
 /* installed on a phone with a notch or a home bar: keep everything clear of them */
 #hud{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#corner{margin:env(safe-area-inset-top) 0 0 env(safe-area-inset-left)}
+/* phones: the menu is one full-height sheet with only the settings in it, and a button above it leads back */
+@media (max-width:700px),(max-height:480px){
+#back{inset:calc(66px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));width:auto;max-width:none;border-radius:28px;padding-top:14px;transform:translateY(50px)}
+#back.live{top:calc(8px + env(safe-area-inset-top));padding-top:var(--top,90px)}
+#panel:not(.home){inset:calc(8px + env(safe-area-inset-top)) 8px auto;width:auto;max-width:none}
+#panel:not(.home) h1,#panel:not(.home) #playBox{display:none}#panel:not(.home) #top{padding:14px 14px 10px}#panel:not(.home) #liveBox{margin:0!important}
+#tabs{margin:0 14px 4px}#body{padding:14px 18px 24px;overscroll-behavior:contain}
+.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.row>.pick{width:112px}
+#corner{top:14px;left:14px}#homeBtn{background:var(--sun)!important;color:var(--on-sun)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -234,7 +244,7 @@ const say = (he, en) => (S.lang === 'en' ? en : he), tr = s => say(s, EN[s] ?? s
 // ================================================================ settings
 const DEFAULTS = { lang: /^(he|iw)\b/i.test(navigator.language) ? 'he' : 'en',   // the device's language, until someone presses the language button
    name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
-  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, muted: false };
+  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, muted: false, langSet: false };
 // Classic colours: hue, saturation, lightness, name. Only the hue is sent to the server.
 const ACCENTS = [['#ffc857', 'זהב'], ['#ff9f6b', 'אפרסק'], ['#ff8fa3', 'ורוד'], ['#c9a2ff', 'סגול'], ['#7cc4ff', 'תכלת'], ['#56e0c8', 'טורקיז'], ['#b5e655', 'ליים']];
 const accent = () => (ACCENTS[S.accent] || ACCENTS[0])[0], setAccent = () => document.documentElement.style.setProperty('--sun', accent());
@@ -247,6 +257,8 @@ if (!(S.v >= 3)) { S.v = 3; if (S.sound === false) S.volume = 0; delete S.sound;
 if (S.v < 4) { S.v = 4; if (S.skin === 'classic' || S.skin === 'frost') S.skin = 'sunset'; if (!S.accent) S.accent = 1; }
 if (!(S.v >= 5)) { S.v = 5; if (S.bg === 'reef' || S.bg === 'dusk') S.bg = 'nebula'; }   // new default snake and menu colour
 if (!(S.v >= 6)) { S.v = 6; S.fps = false; }   // the FPS and ping line is now off unless asked for
+if (!(S.v >= 7)) { S.v = 7; S.langSet = S.lang === 'en' && DEFAULTS.lang !== 'en'; }   // Hebrew used to be saved for everyone, so on its own it was never a choice
+if (!S.langSet) S.lang = DEFAULTS.lang;
 const clock = () => performance.timeOrigin + performance.now();   // like Date.now(), with fractions of a millisecond
 const best = { len: 0, kills: 0 };   // personal records, kept in this browser
 try { Object.assign(best, JSON.parse(store.get('ss_best') || '{}')); } catch {}
@@ -932,20 +944,26 @@ function walls() {   // title and form, bottom buttons, corner buttons and the s
 }
 const bare = (f, h) => Math.abs(f.x) < 330 && Math.abs(f.y + 20) < 190 || Math.abs(f.x) < 200 && f.y > h / 2 - 125;   // no food is shown behind the title and buttons of the start page
 const petLen = () => pet.len + (640 - pet.len) * pet.grow, petR = () => pet.r0 + (27 - pet.r0) * pet.grow;
+const small = matchMedia('(max-width:700px),(max-height:480px)');   // phones, where the menu covers the whole screen
+const bow = (v, k) => Math.sign(v) * Math.abs(v) ** k;
 function swimPet(dt, home, wide) {
   const w = W / cam.s, h = H / cam.s, mx = (mouse.x - W / 2) / cam.s, my = (mouse.y - H / 2) / cam.s, now = performance.now(); let tx, ty; const B = walls(), hit = (x, y, m) => B.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m);
   if (home) { const rx = Math.min(500, w / 2 - 50), ry = Math.min(268, h / 2 - 60), u = Math.atan2((pet.y + 14) / ry, pet.x / rx) + .5; tx = Math.cos(u) * rx; ty = Math.sin(u) * ry - 14;
+    if (small.matches && B[0]) {   // little room here: follow the outline of the title and form, even if that leads slightly off the sides
+      const b = B[0], cy = (b[1] + b[3]) / 2, ax = (b[2] - b[0]) / 2 + 48, ay = (b[3] - b[1]) / 2 + 85, q = Math.atan2(bow((pet.y - cy) / ay, 2), bow(pet.x / ax, 2)) + .4;
+      tx = bow(Math.cos(q), .5) * ax; ty = cy + bow(Math.sin(q), .5) * ay;
+    }
     let near = 230; for (const f of demoFood) { const d = Math.hypot(f.x - pet.x, f.y - pet.y); if (d < near && Math.abs(adiff(pet.a, Math.atan2(f.y - pet.y, f.x - pet.x))) < Math.min(.9, d / 110) && Math.abs(f.x) < w / 2 - 40 && Math.abs(f.y) < h / 2 - 40 && !bare(f, h) && !hit(f.x, f.y, 60)) { near = d; tx = f.x; ty = f.y; } } }   // a small detour for food just ahead
   else {
     const c = wide ? -204 / cam.s : 0, u = now / 2100; tx = c + Math.sin(u) * Math.min(360, w / 4); ty = (wide ? 0 : -h / 4) + Math.sin(u * 2) * 170;
     if (now - mouse.at < 2500 && !hit(mx, my, 30)) { tx = mx; ty = my; }
   }
-  const lane = home && pet.lane !== undefined && B[0] && pet.x < Math.min(B[0][2] + 50, w / 2 - 40); if (lane) { tx = pet.x + 120; ty = pet.lane; } else pet.lane = undefined;   // still on its way out from under the word
+  const lane = home && pet.lane !== undefined && B[0] && pet.x < Math.min(B[0][2] + 50, small.matches ? 1e9 : w / 2 - 40); if (lane) { tx = pet.x + 120; ty = pet.lane; } else pet.lane = undefined;   // still on its way out from under the word
   // keep clear of everything there is to read or click: steer away early, and never swim over it
-  let dx = tx - pet.x, dy = ty - pet.y; const l = Math.hypot(dx, dy) || 1, near = l < 70 && !home; dx /= l; dy /= l; let push = 0;
+  let dx = tx - pet.x, dy = ty - pet.y; const l = Math.hypot(dx, dy) || 1, near = l < 70 && !home; dx /= l; dy /= l; let push = 0; const shy = small.matches ? 55 : 130;
   if (!lane) for (const b of B) {
     const cx = clamp(pet.x, b[0], b[2]), cy = clamp(pet.y, b[1], b[3]), ox = pet.x - cx, oy = pet.y - cy, d = Math.hypot(ox, oy);
-    if (d > 0 && d < 130) { const f = ((130 - d) / 80) ** 2; dx += ox / d * f; dy += oy / d * f; push = Math.max(push, f); }
+    if (d > 0 && d < shy) { const f = ((shy - d) / shy * 1.6) ** 2; dx += ox / d * f; dy += oy / d * f; push = Math.max(push, f); }
   }
   const far = Math.hypot(tx - pet.x, ty - pet.y), turn = near && push < .1 ? 0 : adiff(pet.a, Math.atan2(dy, dx)), body = trim([pet.x, pet.y, ...pet.trail], petLen()), cross = home && body.some((v, i) => i % 6 === 0 && hit(v, body[i + 1], 24)), over = cross && !pet.out;
   if (!cross) pet.out = false; pet.grow += (pet.fed - pet.grow) * Math.min(1, dt * 1.5);
@@ -971,7 +989,8 @@ function drawDemo(t) {
   const home = $('panel').classList.contains('home'), wide = W > 700; cam.x = cam.y = 0; cam.s = clamp(Math.min(W / 1440, H / 810), .5, 1.8);
   if (!pet.t) pet.t = t;
   const dt = clamp(t - pet.t, 0, .05); pet.t = t;
-  if (home && pet.rest > 0) { pet.rest -= dt; restPet(); const at = performance.now() - mouse.at < 6000 ? Math.atan2((mouse.y - H / 2) / cam.s - pet.y, (mouse.x - W / 2) / cam.s - pet.x) : pet.a; pet.look += adiff(pet.look, at) * Math.min(1, dt * 7); }
+  const away = small.matches && !home; pet.show = clamp((pet.show ?? 1) + (away ? -dt : dt) * 4, 0, 1);   // on a phone it waits, out of sight, while the menu covers the screen
+  if (away) ; else if (home && pet.rest > 0) { pet.rest -= dt; restPet(); const at = performance.now() - mouse.at < 6000 ? Math.atan2((mouse.y - H / 2) / cam.s - pet.y, (mouse.x - W / 2) / cam.s - pet.x) : pet.a; pet.look += adiff(pet.look, at) * Math.min(1, dt * 7); }
   else { pet.rest = 0; swimPet(dt, home, wide); }
   pet.side += clamp((home ? 0 : 1) - pet.side, -dt * 1.45, dt * 1.45); const mix = pet.side * pet.side * (3 - 2 * pet.side);
   const view = viewAt(W / 2), w = view.x1 - view.x0, h = view.y1 - view.y0; begin(view);   // the world you picked, under a calm dark stage that lifts as the side menu opens
@@ -982,8 +1001,9 @@ function drawDemo(t) {
     const by = bare(f, h) ? 0 : .38;
     pellet(f.hue, f.x, f.y, foodR(f.v) * 1.15, (by + (1 - by) * mix) * Math.min(1, (t - (f.in || -9)) / .8));
   }
-  const pts = trim([pet.x, pet.y, ...pet.trail], petLen()), R = petR(), z = R / 27, s = { pts, r: R, ang: pet.a, tone: TONES[S.tone], boost: 0, alpha: pet.al };
-  if (GL && pet.al > .9) { GL.use(shade); for (let i = 0; i < pts.length - 8; i += 6) GL.rect(pts[i] - 52 * z, pts[i + 1] - 36 * z, 104 * z, 104 * z, .1, 0, 0, 1, 1); }   // a soft shadow lifts it off the page
+  const pts = trim([pet.x, pet.y, ...pet.trail], petLen()), R = petR(), z = R / 27, s = { pts, r: R, ang: pet.a, tone: TONES[S.tone], boost: 0, alpha: pet.al * pet.show };
+  if (!pet.show) return;
+  if (GL && s.alpha > .9) { GL.use(shade); for (let i = 0; i < pts.length - 8; i += 6) GL.rect(pts[i] - 52 * z, pts[i + 1] - 36 * z, 104 * z, 104 * z, .1, 0, 0, 1, 1); }   // a soft shadow lifts it off the page
   drawSnake(ctx, s, SKINS[S.skin] || SKINS.classic, t, pet.look, view, M);
 }
 const shade = mk(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#000'); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -1331,7 +1351,7 @@ new ResizeObserver(fitTop).observe($('top'));
 function layout(home) {
   wallAt = -1;
   const on = !home && !$('panel').hidden; $('panel').classList.toggle('home', home); fitTop();
-  $('back').classList.toggle('on', on); $('back').inert = !on; $('nav').inert = !home;
+  $('back').classList.toggle('live', game.on); $('back').classList.toggle('on', on); $('back').inert = !on; $('nav').inert = !home;
   $('corner').hidden = game.on; $('homeBtn').hidden = home;
 }
 const spot = e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }; };
@@ -1487,7 +1507,7 @@ function setLang() {
   if (lobby) $('conn').textContent = inRooms(); else if (ws && ws.readyState === 1) $('conn').textContent = say('מחוברים לשרת', 'Connected');
   if (coins !== null) setCoins(coins); showBest(); renderTab();
 }
-$('lang').onclick = () => { S.lang = say('en', 'he'); save(); setLang(); };
+$('lang').onclick = () => { S.lang = say('en', 'he'); S.langSet = true; save(); setLang(); };
 function showCode(c) { if ($('saveCode')) $('saveCode').textContent = c; }
 setLang();
 
