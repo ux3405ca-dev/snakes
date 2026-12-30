@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 23c8 4 6-13 13-9 4 2 6-2 6-5' fill='none' stroke='%23ff9f6b' stroke-width='6' stroke-linecap='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 146 146'><linearGradient id='g' x2='0' y2='1'><stop offset='0' stop-color='%23ff9a62'/><stop offset='0.167' stop-color='%23ff6f7d'/><stop offset='0.333' stop-color='%23b14f9e'/><stop offset='0.5' stop-color='%236d3f9c'/><stop offset='0.667' stop-color='%23b14f9e'/><stop offset='0.833' stop-color='%23ff6f7d'/><stop offset='1' stop-color='%23ff9a62'/></linearGradient><g fill='none' stroke-linecap='round'><path d='M92 26C74 6 26 6 25 37C24 66 92 56 92 88C92 120 38 122 12 104' stroke='%234a1c48' stroke-width='38'/><path d='M92 26C74 6 26 6 25 37C24 66 92 56 92 88C92 120 38 122 12 104' stroke='url(%23g)' stroke-width='32'/></g><circle cx='92' cy='26' r='24' fill='%23ff9f6b' stroke='%234a1c48' stroke-width='5'/><circle cx='98.4' cy='13.9' r='8.6' fill='%23fff'/><circle cx='101.5' cy='13.4' r='4.6' fill='%2314121d'/><circle cx='101.7' cy='35.7' r='8.6' fill='%23fff'/><circle cx='104.8' cy='35.2' r='4.6' fill='%2314121d'/></svg>">
 <style>
 :root{--ink:#14121d;--panel:#1c1a26f8;--line:#ffffff17;--text:#f3f1f8;--dim:#a9a3bd;--sun:#ff9f6b;--glide:.7s cubic-bezier(.45,.05,.15,1);--on-sun:color-mix(in srgb,var(--sun) 16%,#000);--coral:#ff7a5c;--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Ubuntu,"Noto Sans Hebrew",Cantarell,system-ui,sans-serif}
 *{box-sizing:border-box}
@@ -30,7 +30,7 @@ button{cursor:pointer}
 #back{position:fixed;inset:16px 16px 16px auto;width:392px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;padding-top:var(--top,300px);overflow:hidden;background:var(--panel);border-radius:36px;box-shadow:0 24px 70px #0006,inset 0 0 0 1px var(--line);opacity:0;visibility:hidden;transform:translateX(70px);transition:opacity var(--glide),transform var(--glide),visibility .7s}
 #back.on{opacity:1;visibility:visible;transform:none}
 #top{padding:30px 26px 18px;text-align:center}
-h1{margin:0;direction:ltr;font-size:56px;font-weight:800;letter-spacing:-.045em;line-height:1}
+h1{margin:0;direction:ltr;font-size:56px;line-height:1}#logo{display:block;width:2.94em}.home #logo{margin:auto}
 #playBox{margin-top:22px;display:grid;gap:10px;justify-items:center}
 #playBox>*{width:100%}
 #friendsBtn{background:none;border:0;padding:6px 14px;width:auto;border-radius:999px;color:var(--dim);font-weight:600}
@@ -122,6 +122,7 @@ input[type=range]{accent-color:var(--sun)}
 #net{position:absolute;right:160px;bottom:18px;font-size:12px;direction:ltr;text-align:right;color:#dedaea}
 #bar{direction:ltr;position:absolute;top:16px;left:16px;display:flex;gap:8px}
 #bar .btn{background:#1c1a26cc;padding:8px 12px;font-size:13.5px}
+#mute{display:grid;place-items:center}#mute svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#mute .cross,#mute[aria-pressed=true] .wave{display:none}#mute[aria-pressed=true] .cross{display:inline}#mute[aria-pressed=true]{color:var(--dim)}
 #notice{position:absolute;top:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:24px;font-weight:750;color:var(--sun);background:#1c1a26d9;border-radius:999px;opacity:0;transition:opacity .25s;padding:8px 20px}
 #notice.on{opacity:1}
 #feed{text-align:left;position:absolute;top:64px;left:18px;font-size:13px}
@@ -155,14 +156,14 @@ input[type=range]{accent-color:var(--sun)}
 
 <div id="hud" hidden>
   <div id="glow" aria-hidden="true"></div>
-  <div id="bar"><button class="btn" id="openPanel">תפריט</button><button class="btn" id="invite" title="לחיצה מעתיקה קישור. חבר שיפתח אותו ייכנס לחדר הזה"></button></div>
+  <div id="bar"><button class="btn" id="openPanel">תפריט</button><button class="btn" id="invite" title="לחיצה מעתיקה קישור. חבר שיפתח אותו ייכנס לחדר הזה"></button><button class="btn" id="mute" title="השתקת הצלילים" aria-label="השתקת הצלילים"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path class="wave" d="M15.500 9.200a4 4 0 0 1 0 5.600M18 6.700a7.500 7.500 0 0 1 0 10.600"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
   <div id="feed" aria-live="polite"></div>
   <div id="notice" role="status"></div>
   <ol id="lb"></ol>
   <div id="len"><b id="lenNum">0</b><span id="rank"></span></div>
   <ul id="legend"></ul>
   <div id="zoom" aria-hidden="true"><i></i><b></b></div>
-  <dl id="keys" hidden><dt>Space</dt><dd>טורבו</dd><dt>+ −</dt><dd>זום</dd><dt>0</dt><dd>איפוס הזום</dd><dt>M</dt><dd>שלושת הגדולים במפה</dd><dt>F</dt><dd>חץ לחבר הבא</dd><dt>Esc</dt><dd>תפריט</dd><dt>H</dt><dd>הסתרת הרשימה</dd></dl>
+  <dl id="keys" hidden><dt>Space</dt><dd>טורבו</dd><dt>+ −</dt><dd>זום</dd><dt>0</dt><dd>איפוס הזום</dd><dt>M</dt><dd>שלושת הגדולים במפה</dd><dt>S</dt><dd>השתקת הצלילים</dd><dt>Esc</dt><dd>תפריט</dd><dt>H</dt><dd>הסתרת הרשימה</dd></dl>
   <div id="net"></div>
   <canvas id="mini" width="264" height="264"></canvas>
   <button id="boostBtn" hidden>טורבו</button>
@@ -174,7 +175,7 @@ input[type=range]{accent-color:var(--sun)}
 </div>
 <section id="panel" class="home" aria-label="תפריט">
   <div id="top">
-    <h1>snakes</h1>
+    <h1><svg id="logo" viewBox="8 -43 632 243" role="img" aria-label="snakes"><path fill="currentColor" d="M47.3 128C37.27 128 28.91 127.1 22.25 125.4C15.58 123.7 10.96 122.3 8.391 121.1L13.77 95.14C19.21 97.29 24.8 98.97 30.53 100.2C36.26 101.4 41.92 102 47.52 102C53.39 102 57.55 101.4 59.98 100.3C62.42 99.15 63.64 96.93 63.64 93.64C63.64 91.92 62.92 90.38 61.48 89.02C60.05 87.65 57.94 86.26 55.14 84.83C52.35 83.39 48.8 81.89 44.5 80.31C37.91 77.74 32.1 75.02 27.08 72.16C22.07 69.29 18.2 65.61 15.47 61.09C12.75 56.59 11.39 50.67 11.39 43.36C11.39 36.2 13.18 30.09 16.77 25C20.35 19.92 25.44 15.98 32.03 13.19C38.62 10.4 46.51 9 55.69 9C62.56 9 69.15 9.609 75.45 10.83C81.77 12.04 86.79 13.36 90.52 14.8L84.92 39.7C81.19 38.41 77.14 37.27 72.77 36.27C68.4 35.27 63.49 34.77 58.05 34.77C53.04 34.77 49.27 35.45 46.77 36.81C44.25 38.18 43 40.29 43 43.16C43 44.73 43.43 46.2 44.28 47.56C45.14 48.92 46.8 50.24 49.23 51.53C51.67 52.82 55.25 54.33 59.98 56.05C69.44 59.48 76.71 62.92 81.8 66.36C86.89 69.8 90.44 73.7 92.44 78.06C94.45 82.43 95.45 87.76 95.45 94.06C95.45 101.5 93.59 107.7 89.86 112.8C86.14 117.8 80.7 121.6 73.53 124.1C66.36 126.7 57.62 128 47.3 128ZM109.3 125.5L109.3 16.16C114.8 14.57 121.8 13.11 130.4 11.75C139 10.4 148 9.719 157.5 9.719C170.4 9.719 180.4 11.91 187.6 16.28C194.8 20.66 199.8 26.72 202.7 34.47C205.5 42.22 207 51.26 207 61.59L207 125.5L174.9 125.5L174.9 65.42C174.9 58.54 174.4 53.02 173.2 48.86C172.1 44.7 170.1 41.68 167.3 39.81C164.5 37.94 160.6 37 155.6 37C153.3 37 150.8 37.11 148.3 37.33C145.7 37.54 143.4 37.79 141.4 38.08L141.4 125.5ZM267.7 127C258 127 249.4 125.8 242.1 123.5C234.8 121.1 229.2 117.2 225.1 111.8C221.1 106.4 219.1 99.06 219.1 89.91C219.1 81.04 221.4 74.04 225.9 68.89C230.4 63.73 236.3 60.05 243.6 57.84C250.9 55.62 258.7 54.52 266.9 54.52C271 54.52 274.7 54.7 277.9 55.06C281.2 55.42 283.8 55.88 285.8 56.45L285.8 53.38C285.8 49.59 285.1 46.36 283.6 43.66C282.2 40.95 279.9 38.83 276.6 37.3C273.4 35.77 269.1 35 263.6 35C258.2 35 252.8 35.41 247.5 36.22C242.2 37.02 237.6 38.15 233.7 39.61L229.7 13.75C233.4 12.61 238.7 11.42 245.7 10.2C252.6 8.984 259.8 8.375 267.3 8.375C279.9 8.375 289.8 10.25 297 13.98C304.1 17.71 309.2 23.06 312.1 30.02C315.1 36.98 316.5 45.2 316.5 54.67L316.5 121.4C311.9 122.4 305.6 123.6 297.4 125C289.2 126.3 279.3 127 267.7 127ZM269.9 102.1C273 102.1 276 102.1 278.9 102.1C281.8 102.1 284.1 101.9 285.8 101.4L285.8 77.28C284.5 77 282.5 76.72 280 76.44C277.4 76.15 275 76 272.9 76C268.9 76 265.2 76.36 261.9 77.06C258.6 77.76 256 79.03 253.9 80.88C251.9 82.72 250.9 85.41 250.9 88.94C250.9 93.89 252.6 97.31 256 99.22C259.4 101.1 264 102.1 269.9 102.1ZM335.9 125L335.9 -36.55L368 -41.7L368 52.81C371.1 49.38 374.4 45.8 377.7 42.08C381 38.35 384.2 34.66 387.4 31.02C390.7 27.36 393.7 23.89 396.5 20.59C399.3 17.3 401.7 14.44 403.7 12L441.7 12C436.7 17.73 431.8 23.32 426.9 28.77C422 34.2 417 39.61 411.9 44.98C406.9 50.35 401.5 55.9 395.7 61.62C400 65.49 404.5 70.07 409 75.38C413.6 80.68 418.1 86.27 422.4 92.14C426.7 98.01 430.6 103.8 434.2 109.4C437.8 115.1 440.8 120.3 443.2 125L406.5 125C403.5 120 399.9 114.4 395.7 108.2C391.6 102.1 387.1 96.07 382.4 90.2C377.7 84.33 372.9 79.46 368 75.59L368 125ZM497.6 128C484 128 472.8 125.4 464 120.3C455.2 115.1 448.6 108.1 444.3 99.23C440 90.35 437.9 80.39 437.9 69.36C437.9 56.04 440.5 44.9 445.7 35.95C451 27.01 457.7 20.28 465.9 15.77C474.2 11.26 482.9 9 492.1 9C502.8 9 512.1 11.18 519.8 15.55C527.5 19.91 533.5 26.39 537.8 34.98C542 43.57 544.1 54.23 544.1 66.97C544.1 68.84 544 70.88 543.9 73.09C543.7 75.31 543.6 77.28 543.4 79L470.8 79C471.5 85.59 474.6 90.83 480 94.7C485.5 98.58 492.8 100.5 502 100.5C507.8 100.5 513.6 99.98 519.2 98.91C524.9 97.82 529.5 96.5 533.1 94.92L537.4 120.9C534 122.6 528.5 124.2 521 125.8C513.4 127.2 505.7 128 497.6 128ZM470.8 57.08L513.1 57.08C513 53.51 512.2 50.07 510.8 46.78C509.3 43.49 507.1 40.78 504.2 38.64C501.3 36.5 497.4 35.42 492.5 35.42C487.6 35.42 483.7 36.46 480.8 38.53C477.8 40.59 475.6 43.28 474 46.58C472.4 49.87 471.3 53.37 470.8 57.08ZM591.8 128C581.8 128 573.4 127.1 566.8 125.4C560.1 123.7 555.5 122.3 552.9 121.1L558.3 95.14C563.7 97.29 569.3 98.97 575 100.2C580.8 101.4 586.4 102 592 102C597.9 102 602.1 101.4 604.5 100.3C606.9 99.15 608.1 96.93 608.1 93.64C608.1 91.92 607.4 90.38 606 89.02C604.6 87.65 602.4 86.26 599.6 84.83C596.9 83.39 593.3 81.89 589 80.31C582.4 77.74 576.6 75.02 571.6 72.16C566.6 69.29 562.7 65.61 560 61.09C557.3 56.59 555.9 50.67 555.9 43.36C555.9 36.2 557.7 30.09 561.3 25C564.9 19.92 569.9 15.98 576.5 13.19C583.1 10.4 591 9 600.2 9C607.1 9 613.7 9.609 620 10.83C626.3 12.04 631.3 13.36 635 14.8L629.4 39.7C625.7 38.41 621.6 37.27 617.3 36.27C612.9 35.27 608 34.77 602.6 34.77C597.5 34.77 593.8 35.45 591.3 36.81C588.8 38.18 587.5 40.29 587.5 43.16C587.5 44.73 587.9 46.2 588.8 47.56C589.6 48.92 591.3 50.24 593.7 51.53C596.2 52.82 599.8 54.33 604.5 56.05C613.9 59.48 621.2 62.92 626.3 66.36C631.4 69.8 634.9 73.7 636.9 78.06C638.9 82.43 640 87.76 640 94.06C640 101.5 638.1 107.7 634.4 112.8C630.6 117.8 625.2 121.6 618 124.1C610.9 126.7 602.1 128 591.8 128ZM0 -76"/></svg></h1>
     <form id="playBox">
       <input type="text" id="name" maxlength="16" placeholder="השם שלך" aria-label="השם שלך" autocomplete="off" spellcheck="false">
       <button class="btn main" id="play" disabled>שחק</button>
@@ -208,7 +209,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 // ================================================================ language
 // Hebrew is written in place. say() picks between two versions; tr() looks up fixed labels in the list below.
 const EN = { 'תפריט': 'Menu', 'לחיצה מעתיקה קישור. חבר שיפתח אותו ייכנס לחדר הזה': 'Click to copy a link. A friend who opens it joins this room', 'זירת המשחק': 'Game arena',
-  'טורבו': 'Boost', 'זום': 'Zoom', 'איפוס הזום': 'Reset zoom', 'שלושת הגדולים במפה': 'Top 3 on the map', 'חץ לחבר הבא': 'Arrow to next friend', 'הסתרת הרשימה': 'Hide this list',
+  'טורבו': 'Boost', 'זום': 'Zoom', 'איפוס הזום': 'Reset zoom', 'שלושת הגדולים במפה': 'Top 3 on the map', 'השתקת הצלילים': 'Mute sounds', 'הסתרת הרשימה': 'Hide this list',
   'השם שלך': 'Your name', 'שחק': 'Play', 'משחק עם חברים': 'Play with friends', 'קוד חדר': 'Room code', 'הצטרפות': 'Join', 'חדר פרטי חדש': 'New private room', 'מתחברים…': 'Connecting…',
   'חזרה למשחק': 'Back to the game', 'יציאה מהמשחק': 'Leave game', 'התאמה אישית': 'Customize', 'הגדרות': 'Settings', 'חזרה למסך הראשון': 'Back to start', 'עוד סיבוב': 'Play again', 'רווח': 'Space',
   'נחש': 'Snake', 'זירה': 'Arena', 'אורח': 'Guest',
@@ -222,7 +223,7 @@ const say = (he, en) => (S.lang === 'en' ? en : he), tr = s => say(s, EN[s] ?? s
 
 // ================================================================ settings
 const DEFAULTS = { lang: 'he', name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
-  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: true, eatSound: 'soft', volume: 0.6 };
+  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, muted: false };
 // Classic colours: hue, saturation, lightness, name. Only the hue is sent to the server.
 const ACCENTS = [['#ffc857', 'זהב'], ['#ff9f6b', 'אפרסק'], ['#ff8fa3', 'ורוד'], ['#c9a2ff', 'סגול'], ['#7cc4ff', 'תכלת'], ['#56e0c8', 'טורקיז'], ['#b5e655', 'ליים']];
 const accent = () => (ACCENTS[S.accent] || ACCENTS[0])[0], setAccent = () => document.documentElement.style.setProperty('--sun', accent());
@@ -234,6 +235,7 @@ if (!(S.v >= 2)) { S.heads = false; S.view = 'smooth'; delete S.ring; }   // set
 if (!(S.v >= 3)) { S.v = 3; if (S.sound === false) S.volume = 0; delete S.sound; }   // one volume slider instead of a slider and a switch
 if (S.v < 4) { S.v = 4; if (S.skin === 'classic' || S.skin === 'frost') S.skin = 'sunset'; if (!S.accent) S.accent = 1; }
 if (!(S.v >= 5)) { S.v = 5; if (S.bg === 'reef' || S.bg === 'dusk') S.bg = 'nebula'; }   // new default snake and menu colour
+if (!(S.v >= 6)) { S.v = 6; S.fps = false; }   // the FPS and ping line is now off unless asked for
 const clock = () => performance.timeOrigin + performance.now();   // like Date.now(), with fractions of a millisecond
 const best = { len: 0, kills: 0 };   // personal records, kept in this browser
 try { Object.assign(best, JSON.parse(store.get('ss_best') || '{}')); } catch {}
@@ -257,7 +259,7 @@ function mixer(c) {
   return { c, in: m, noise: n };
 }
 function audio() {
-  if (!S.volume || !touched) return null;
+  if (!S.volume || S.muted || !touched) return null;
   try { if (!ac) { ac = new AudioContext(); bus = mixer(ac); } } catch { return null; }
   if (ac.state === 'suspended') ac.resume();
   return bus;
@@ -902,54 +904,75 @@ const viewAt = cx => ({ cx, x0: cam.x - cx / cam.s, x1: cam.x + (W - cx) / cam.s
 
 // Behind the menu: your snake. On the start page it swims slowly around the title; when the side menu opens it swims off to
 // the free side, where it chases the mouse and eats. Its eyes always follow the mouse.
-const pet = { x: -400, y: 0, a: -1.2, trail: [], look: 0, t: 0, side: 0, v: 90, al: 1 }, mouse = { x: 0, y: 0, at: -1e9 };
+const pet = { x: -400, y: 0, a: -1.2, trail: [], look: 0, t: 0, side: 0, v: 90, al: 1, rest: 1.5, out: true, grow: 0, fed: 0, r0: 9, len: 470 }, mouse = { x: 0, y: 0, at: -1e9 };
 addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now(); });
 const stage = mk(512, 512, (g, w, h) => { const r = g.createRadialGradient(256, 230, 10, 256, 256, 340); r.addColorStop(0, '#2b2442'); r.addColorStop(.55, '#1b1829'); r.addColorStop(1, '#100e19'); g.fillStyle = r; g.fillRect(0, 0, 512, 512); });
+// The page opens as the logo: the snake lies under the word, waits a moment, then swims out to the right. It grows only by eating.
+const LOGO_SNAKE = [640, 156, 570, 200, 470, 146, 380, 170, 310, 194, 250, 156, 180, 172, 120, 186, 70, 160, 16, 178];   // curve, head first, in the logo's own units
+function restPet() {
+  const b = $('logo').getBoundingClientRect(), k = b.width / 632 / cam.s, x0 = (b.left - W / 2) / cam.s - 8 * k, y0 = (b.top - H / 2) / cam.s + 43 * k, P = LOGO_SNAKE, T = pet.trail = [];
+  for (let i = 0; i < P.length - 2; i += 6) for (let j = 0; j < 20; j++) { const u = j / 20, q = 1 - u, at = n => q * q * q * P[i + n] + 3 * q * q * u * P[i + 2 + n] + 3 * q * u * u * P[i + 4 + n] + u * u * u * P[i + 6 + n]; T.push(x0 + at(0) * k, y0 + at(1) * k); }
+  pet.x = T.shift(); pet.y = T.shift(); pet.a = -.6; pet.v = 20; pet.r0 = 14.5 * k; pet.len = 655 * k; pet.lane = pet.y;
+}
 let wallAt = -1, wallList = [];
 function walls() {   // title and form, bottom buttons, corner buttons and the side menu, in the scene's own units
   const n = performance.now(); if (n - wallAt < 150) return wallList; wallAt = n;
   return wallList = ($('panel').classList.contains('home') ? ['top', 'nav', 'corner'] : ['corner', 'back']).map(id => $(id).getBoundingClientRect()).filter(b => b.width).map(b => [(b.left - W / 2) / cam.s, (b.top - H / 2) / cam.s, (b.right - W / 2) / cam.s, (b.bottom - H / 2) / cam.s]);
 }
+const bare = (f, h) => Math.abs(f.x) < 330 && Math.abs(f.y + 20) < 190 || Math.abs(f.x) < 200 && f.y > h / 2 - 125;   // no food is shown behind the title and buttons of the start page
+const petLen = () => pet.len + (640 - pet.len) * pet.grow, petR = () => pet.r0 + (27 - pet.r0) * pet.grow;
 function swimPet(dt, home, wide) {
   const w = W / cam.s, h = H / cam.s, mx = (mouse.x - W / 2) / cam.s, my = (mouse.y - H / 2) / cam.s, now = performance.now(); let tx, ty; const B = walls(), hit = (x, y, m) => B.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m);
-  if (home) { const rx = Math.min(500, w / 2 - 50), ry = Math.min(268, h / 2 - 60), u = Math.atan2((pet.y + 14) / ry, pet.x / rx) + .5; tx = Math.cos(u) * rx; ty = Math.sin(u) * ry - 14; }
+  if (home) { const rx = Math.min(500, w / 2 - 50), ry = Math.min(268, h / 2 - 60), u = Math.atan2((pet.y + 14) / ry, pet.x / rx) + .5; tx = Math.cos(u) * rx; ty = Math.sin(u) * ry - 14;
+    let near = 230; for (const f of demoFood) { const d = Math.hypot(f.x - pet.x, f.y - pet.y); if (d < near && Math.abs(adiff(pet.a, Math.atan2(f.y - pet.y, f.x - pet.x))) < Math.min(.9, d / 110) && Math.abs(f.x) < w / 2 - 40 && Math.abs(f.y) < h / 2 - 40 && !bare(f, h) && !hit(f.x, f.y, 60)) { near = d; tx = f.x; ty = f.y; } } }   // a small detour for food just ahead
   else {
     const c = wide ? -204 / cam.s : 0, u = now / 2100; tx = c + Math.sin(u) * Math.min(360, w / 4); ty = (wide ? 0 : -h / 4) + Math.sin(u * 2) * 170;
     if (now - mouse.at < 2500 && !hit(mx, my, 30)) { tx = mx; ty = my; }
   }
+  const lane = home && pet.lane !== undefined && B[0] && pet.x < Math.min(B[0][2] + 50, w / 2 - 40); if (lane) { tx = pet.x + 120; ty = pet.lane; } else pet.lane = undefined;   // still on its way out from under the word
   // keep clear of everything there is to read or click: steer away early, and never swim over it
   let dx = tx - pet.x, dy = ty - pet.y; const l = Math.hypot(dx, dy) || 1, near = l < 70 && !home; dx /= l; dy /= l; let push = 0;
-  for (const b of B) {
+  if (!lane) for (const b of B) {
     const cx = clamp(pet.x, b[0], b[2]), cy = clamp(pet.y, b[1], b[3]), ox = pet.x - cx, oy = pet.y - cy, d = Math.hypot(ox, oy);
     if (d > 0 && d < 130) { const f = ((130 - d) / 80) ** 2; dx += ox / d * f; dy += oy / d * f; push = Math.max(push, f); }
   }
-  const far = Math.hypot(tx - pet.x, ty - pet.y), turn = near && push < .1 ? 0 : adiff(pet.a, Math.atan2(dy, dx)), over = home && pet.trail.some((v, i) => i % 6 === 0 && hit(v, pet.trail[i + 1], 24));
+  const far = Math.hypot(tx - pet.x, ty - pet.y), turn = near && push < .1 ? 0 : adiff(pet.a, Math.atan2(dy, dx)), body = trim([pet.x, pet.y, ...pet.trail], petLen()), cross = home && body.some((v, i) => i % 6 === 0 && hit(v, body[i + 1], 24)), over = cross && !pet.out;
+  if (!cross) pet.out = false; pet.grow += (pet.fed - pet.grow) * Math.min(1, dt * 1.5);
   pet.al += ((over ? .22 : 1) - pet.al) * Math.min(1, dt * 6);   // the title just came back on top of it: fade while it hurries out
-  pet.v += ((home ? (over ? 420 : 95) : clamp(far * 1.3, 130, 330)) - pet.v) * Math.min(1, dt * 2.5);
+  pet.v += ((home ? (over ? 420 : pet.out ? 190 : 95) : clamp(far * 1.3, 130, 330)) - pet.v) * Math.min(1, dt * 2.5);
   pet.a += clamp(turn * 5, -1, 1) * Math.min(3.2, pet.v / 62) * dt;
   pet.x += Math.cos(pet.a) * pet.v * dt; pet.y += Math.sin(pet.a) * pet.v * dt;
-  for (const b of B) {
+  if (!lane) for (const b of B) {
     const m = 36, l = pet.x - b[0] + m, q = b[2] + m - pet.x, u = pet.y - b[1] + m, w = b[3] + m - pet.y, k = Math.min(l, q, u, w); if (k <= 0) continue;
     const step = Math.min(k, 460 * dt); if (k === l) pet.x -= step; else if (k === q) pet.x += step; else if (k === u) pet.y -= step; else pet.y += step;
   }
   const T = pet.trail; if (!T.length || Math.hypot(T[0] - pet.x, T[1] - pet.y) > 9) { T.unshift(pet.x, pet.y); if (T.length > 200) T.length = 200; }
   const want = now - mouse.at < 6000 ? Math.atan2(my - pet.y, mx - pet.x) : pet.a; pet.look += adiff(pet.look, want) * Math.min(1, dt * 7);
 }
+// A refresh carries on from the same moment: the snake, its size and the food are kept for as long as this tab is open.
+const PET_KEYS = ['x', 'y', 'a', 'look', 'v', 'al', 'rest', 'out', 'grow', 'fed', 'r0', 'len', 'lane'];
+addEventListener('pagehide', () => { try { sessionStorage.setItem('ss_pet', JSON.stringify({ p: PET_KEYS.map(k => pet[k] ?? null), t: pet.trail.map(v => Math.round(v * 10) / 10), f: demoFood.map(f => [Math.round(f.x), Math.round(f.y)]) })); } catch {} });
+try {
+  const o = JSON.parse(sessionStorage.getItem('ss_pet'));
+  if (o && o.p[0] !== null && o.t.length > 4) { PET_KEYS.forEach((k, i) => { pet[k] = o.p[i] ?? undefined; }); pet.trail = o.t; o.f.forEach(([x, y], i) => { demoFood[i].x = x; demoFood[i].y = y; }); }
+} catch {}
 function drawDemo(t) {
   const home = $('panel').classList.contains('home'), wide = W > 700; cam.x = cam.y = 0; cam.s = clamp(Math.min(W / 1440, H / 810), .5, 1.8);
-  if (!pet.t) { pet.t = t; for (let i = 0; i < 700; i++) swimPet(1 / 60, true, wide); }
-  const dt = clamp(t - pet.t, 0, .05); pet.t = t; swimPet(dt, home, wide);
+  if (!pet.t) pet.t = t;
+  const dt = clamp(t - pet.t, 0, .05); pet.t = t;
+  if (home && pet.rest > 0) { pet.rest -= dt; restPet(); const at = performance.now() - mouse.at < 6000 ? Math.atan2((mouse.y - H / 2) / cam.s - pet.y, (mouse.x - W / 2) / cam.s - pet.x) : pet.a; pet.look += adiff(pet.look, at) * Math.min(1, dt * 7); }
+  else { pet.rest = 0; swimPet(dt, home, wide); }
   pet.side += clamp((home ? 0 : 1) - pet.side, -dt * 1.45, dt * 1.45); const mix = pet.side * pet.side * (3 - 2 * pet.side);
   const view = viewAt(W / 2), w = view.x1 - view.x0, h = view.y1 - view.y0; begin(view);   // the world you picked, under a calm dark stage that lifts as the side menu opens
   if (mix < 1) { if (GL) { GL.use(stage); GL.rect(view.x0, view.y0, w, h, 1 - mix, 0, 0, 1, 1); } else { ctx.globalAlpha = 1 - mix; ctx.drawImage(stage, view.x0, view.y0, w, h); ctx.globalAlpha = 1; } }
   if (GL) GL.use(foodAtlas());
   for (const f of demoFood) {
-    if (Math.hypot(f.x - pet.x, f.y - pet.y) < 44) { f.x = view.x0 + Math.random() * w; f.y = view.y0 + Math.random() * h; f.in = t; }
-    const by = Math.abs(f.x) < 330 && Math.abs(f.y + 20) < 190 || Math.abs(f.x) < 200 && f.y > h / 2 - 125 ? 0 : .38;   // none behind the title and buttons of the start page
+    if ((mix > .5 || !bare(f, h)) && Math.hypot(f.x - pet.x, f.y - pet.y) < petR() + 17) { pet.fed = Math.min(1, pet.fed + f.v * .014); f.x = view.x0 + Math.random() * w; f.y = view.y0 + Math.random() * h; f.in = t; }
+    const by = bare(f, h) ? 0 : .38;
     pellet(f.hue, f.x, f.y, foodR(f.v) * 1.15, (by + (1 - by) * mix) * Math.min(1, (t - (f.in || -9)) / .8));
   }
-  const pts = trim([pet.x, pet.y, ...pet.trail], 640), s = { pts, r: 27, ang: pet.a, tone: TONES[S.tone], boost: 0, alpha: pet.al };
-  if (GL && pet.al > .9) { GL.use(shade); for (let i = 0; i < pts.length - 8; i += 6) GL.rect(pts[i] - 52, pts[i + 1] - 36, 104, 104, .1, 0, 0, 1, 1); }   // a soft shadow lifts it off the page
+  const pts = trim([pet.x, pet.y, ...pet.trail], petLen()), R = petR(), z = R / 27, s = { pts, r: R, ang: pet.a, tone: TONES[S.tone], boost: 0, alpha: pet.al };
+  if (GL && pet.al > .9) { GL.use(shade); for (let i = 0; i < pts.length - 8; i += 6) GL.rect(pts[i] - 52 * z, pts[i + 1] - 36 * z, 104 * z, 104 * z, .1, 0, 0, 1, 1); }   // a soft shadow lifts it off the page
   drawSnake(ctx, s, SKINS[S.skin] || SKINS.classic, t, pet.look, view, M);
 }
 const shade = mk(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#000'); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -1248,6 +1271,14 @@ function showZoom() {
   z.classList.add('on'); clearTimeout(zoomT); zoomT = setTimeout(() => z.classList.remove('on'), 1300);
 }
 addEventListener('wheel', e => { if (!game.on || $('panel').contains(e.target) || $('back').contains(e.target)) return; e.preventDefault(); setZoom(S.zoom * Math.exp(-clamp(e.deltaY, -120, 120) * .0009)); }, { passive: false });
+// Mute keeps the chosen volume. With the slider all the way down, the same key brings the sound back at the usual volume.
+const showMute = () => $('mute').setAttribute('aria-pressed', S.muted || !S.volume);
+function toggleMute() {
+  if (S.muted || !S.volume) { S.muted = false; if (!S.volume) S.volume = DEFAULTS.volume; } else S.muted = true;
+  save(); showMute(); toast(S.muted ? say('הצלילים מושתקים', 'Sounds off') : say('הצלילים פועלים', 'Sounds on'), 1200); if (tab === 'assist') renderTab();
+}
+$('mute').onclick = function () { this.blur(); toggleMute(); };
+showMute();
 addEventListener('keydown', e => {
   if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Escape' && game.on && $('death').hidden) { showPanel($('panel').hidden); return; }
@@ -1259,10 +1290,7 @@ addEventListener('keydown', e => {
   if (e.key === '+' || e.key === '=') setZoom(S.zoom * 1.12);
   else if (e.key === '-' || e.key === '_') setZoom(S.zoom / 1.12);
   else if (e.key === '0') setZoom(1);
-  else if (e.code === 'KeyF' && !e.repeat) {   // next friend, then off
-    const ids = [...game.pals.keys()], i = ids.indexOf(game.follow);
-    if (!ids.length) toast(say('אין כרגע חברים במפה', 'No friends on the map right now'), 1200); else if (i === ids.length - 1) follow(game.follow); else follow(ids[i + 1]);
-  }
+  else if (e.code === 'KeyS' && !e.repeat) toggleMute();
   else if (e.code === 'KeyM' && !e.repeat) { S.top3 = !S.top3; save(); toast(S.top3 ? say('שלושת הגדולים מוצגים במפה', 'Top 3 shown on the map') : say('שלושת הגדולים הוסתרו מהמפה', 'Top 3 hidden from the map'), 1200); if (tab === 'assist') renderTab(); }   // by position, so it works in a Hebrew layout too
   else if (e.code === 'KeyH' && !e.repeat) { S.keys = !S.keys; save(); $('keys').hidden = !S.keys; toast(S.keys ? say('רשימת המקשים מוצגת', 'Key list shown') : say('רשימת המקשים הוסתרה. H מחזיר אותה', 'Key list hidden. Press H to bring it back'), 1800); if (tab === 'assist') renderTab(); }
   else if ((e.code === 'Space' || e.code === 'ArrowUp') && game.alive) { if (!e.repeat) boost = true; e.preventDefault(); }
@@ -1378,7 +1406,8 @@ function row(text, note, input) { const l = el('label', { className: 'set' }, el
 const sw = key => el('input', { type: 'checkbox', className: 'sw', checked: S[key], onchange() { S[key] = this.checked; save(); } });
 const sel = (key, opts) => { const s = el('select', { onchange() { S[key] = this.value; save(); if (key === 'foodColor') renderTab(); if (key === 'res') Q.dirty = true; } }, ...Object.entries(opts).map(([v, n]) => el('option', { value: v, textContent: tr(n) }))); s.value = S[key]; return s; };
 const eatPick = () => { const s = sel('eatSound', Object.fromEntries(Object.entries(EATS).map(([k, e]) => [k, e.n]))); s.addEventListener('change', () => { run = 0; for (const t of [0, 170, 340]) setTimeout(sfx.eat, t); }); return s; };   // hear it on choosing
-const volumeRange = () => { const r = range('volume', 0, 1, .05); r.onchange = () => sfx.kill(); return r; };   // let go of the slider to hear it
+const volumeNote = () => (S.muted ? say('מושתק כרגע. הזזה מחזירה את הצלילים', 'Muted now. Move it to turn sounds back on') : say('S בזמן המשחק משתיק ומחזיר', 'S during a match mutes and unmutes'));
+const volumeRange = () => { const r = range('volume', 0, 1, .05); r.addEventListener('input', () => { S.muted = false; save(); showMute(); r.closest('.set').querySelector('small').textContent = volumeNote(); }); r.onchange = () => sfx.kill(); return r; };   // let go of the slider to hear it
 const range = (key, min, max, step) => { const r = el('input', { type: 'range', min, max, step, oninput() { S[key] = +this.value; save(); } }); r.value = S[key]; return r; };
 function renderTab() {
   for (const k in TABS) { $('tab-' + k).setAttribute('aria-selected', k === tab); $('tab-' + k).textContent = tr(TABS[k]); }
@@ -1399,9 +1428,9 @@ function renderTab() {
     const aids = el('input', { type: 'checkbox', className: 'sw', checked: S.arrows || S.top3 || S.keys, onchange() { S.arrows = S.top3 = S.keys = this.checked; save(); if (game.on) $('keys').hidden = !S.keys; } });
     const code = el('input', { type: 'text', placeholder: say('הקוד', 'Code'), autocomplete: 'off' }); code.setAttribute('aria-label', say('הקוד', 'Code'));
     B.append(head('צבע הממשק', 'Menu colour'), cols,
-      row(say('עוצמת קול', 'Volume'), say('עד הסוף למטה: בלי צלילים', 'All the way down is silent'), volumeRange()),
+      row(say('עוצמת קול', 'Volume'), volumeNote(), volumeRange()),
       row(say('עזרים על המסך', 'On-screen help'), say('חצים לאוכל, שלושת הגדולים במפה ורשימת המקשים. בזמן המשחק: M לשלושת הגדולים, H למקשים.', 'Food arrows, the top 3 on the map and the key list. During a match: M for the top 3, H for the keys.'), aids),
-      head('חברים', 'Friends'), pals, note('כותבים את שמות הנחשים שלהם, עם פסיק ביניהם. כל חבר מקבל צבע וכוכב, ו־F בזמן המשחק מציג חץ אליו.', "Type their snake names with commas between them. Each friend gets a colour and a star, and F during a match shows an arrow to them."),
+      head('חברים', 'Friends'), pals, note('כותבים את שמות הנחשים שלהם, עם פסיק ביניהם. כל חבר מקבל צבע וכוכב, ולחיצה על השם שלו ליד המפה מציגה חץ אליו.', "Type their snake names with commas between them. Each friend gets a colour and a star, and clicking their name by the map shows an arrow to them."),
       el('details', { id: 'more', open: !!open }, el('summary', { textContent: say('מתקדם', 'Advanced') }),
         row(say('חדות', 'Sharpness'), say('אם המשחק מגמגם, כדאי להוריד', 'Lower it if the game stutters'), sel('res', { auto: say('אוטומטית', 'Automatic'), sharp: say('הכי חדה', 'Sharpest'), fast: say('הכי מהירה', 'Fastest') })),
         row(say('הצגת FPS ופינג', 'Show FPS and ping'), '', sw('fps')), row(say('הצגת השם שלי', 'Show my name'), '', sw('myName')),
