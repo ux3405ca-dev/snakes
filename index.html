@@ -94,6 +94,10 @@ input::placeholder{color:#958fa8}
 .pick span{display:block;padding:5px 4px 7px}
 .pick[aria-pressed=true]{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}
 .set{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.fold{border-bottom:1px solid var(--line)}.fold summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary span{flex:1}.fold summary small{color:var(--dim);font-size:12.5px}.fold summary i{width:22px;height:22px;border-radius:50%;flex:none}
+.fold summary::after{content:"";width:7px;height:7px;margin:-4px 3px 0;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}.fold[open] summary::after{transform:translateY(4px) rotate(225deg)}
+.fold .tones{margin:4px 4px 18px;animation:fold .25s ease-out}@keyframes fold{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.fold .tones{animation:none}}
 .set small,.note{display:block;color:var(--dim);font-size:12.5px;font-weight:400}
 .set select{background:#2a2737;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
 .set input[type=range]{width:120px}
@@ -239,6 +243,7 @@ const EN = { 'תפריט': 'Menu', 'לחיצה מעתיקה קישור. חבר �
   'קלאסי': 'Classic', 'שקיעה': 'Sunset', 'טיגריס': 'Tiger', 'זברה': 'Zebra', 'נמר': 'Leopard', 'ג׳ירפה': 'Giraffe', 'פרה': 'Cow', 'חיפושית': 'Ladybug', 'קוי': 'Koi', 'דרקון': 'Dragon', 'פיצה': 'Pizza', 'דונאט': 'Donut', 'חלת דבש': 'Honeycomb', 'לבבות': 'Hearts', 'פרחים': 'Flowers', 'מירוץ': 'Racing', 'גלקסיה': 'Galaxy', 'זוהר הקוטב': 'Aurora', 'ברק': 'Lightning', 'חצים': 'Arrows', 'גלים': 'Waves', 'חד־קרן': 'Unicorn', 'בצבע שלך': 'In your colour', 'חיות': 'Animals', 'טעים': 'Tasty', 'זוהר': 'Glowing', 'דוגמאות': 'Patterns', 'רקע': 'Background', 'אוכל': 'Food',
   'טורבו מיוחד': 'Special boost', 'פניקס': 'Phoenix', 'פלזמה': 'Plasma', 'חור שחור': 'Black hole', 'קוד': 'Code', 'גביש': 'Crystal', 'רעל': 'Toxic', 'מדוזה': 'Jellyfish', 'דיסקו': 'Disco', 'סאקורה': 'Cherry blossom', 'סינתווייב': 'Synthwave', 'ויטראז׳': 'Stained glass', 'טווס': 'Peacock', 'מלכותי': 'Royal', 'רובוט': 'Robot', 'מונרך': 'Monarch', 'שלד': 'Skeleton', 'סוכרייה': 'Lollipop', 'פסטל': 'Pastel',
   'להבות': 'Flames', 'פתיתי שלג': 'Snowflakes', 'פרפרים': 'Butterflies', 'דגים': 'Fish', 'קאפקייקס': 'Cupcakes', 'מטבעות': 'Coins', 'תווים': 'Music notes', 'טבעות אור': 'Light rings', 'אטומים': 'Atoms', 'כפות': 'Paws',
+  'כמו התפריט': 'Same as menu', 'לבן': 'White', 'מדליות': 'Medals', 'יער': 'Forest',
   'גחלת': 'Ember', 'כפור': 'Frost', 'דבורה': 'Bee', 'מקל מנטה': 'Candy cane', 'אלמוג': 'Coral', 'ניאון': 'Neon', 'אבטיח': 'Watermelon', 'קשת': 'Rainbow', 'מצולות': 'Abyss', 'טחב': 'Moss', 'לבה': 'Lava', 'מעגל חשמלי': 'Circuit', 'פירות יער': 'Berry', 'רוח רפאים': 'Ghost', 'בין ערביים': 'Dusk', 'דומינו': 'Domino',
   'כדורי אור': 'Light orbs', 'סוכריות': 'Candy', 'יהלומים': 'Gems', 'כוכבים': 'Stars', 'בועות': 'Bubbles', 'נקודות': 'Dots', 'גולות זכוכית': 'Glass marbles', 'כוכבי לכת': 'Planets', 'פירות': 'Fruit', 'דונאטס': 'Donuts', 'גלידות': 'Ice cream', 'עכברים': 'Mice', 'פטריות': 'Mushrooms', 'מקוריים': 'Original', 'חמים': 'Warm', 'קרירים': 'Cool', 'ורודים': 'Pink', 'ירוקים': 'Green', 'זהובים': 'Gold',
   'שונית': 'Reef', 'ערב': 'Evening', 'ערפילית': 'Nebula', 'קווי גובה': 'Contours', 'ג׳ונגל': 'Jungle', 'מדבר בלילה': 'Night desert', 'קרח': 'Ice', 'מגמה': 'Magma', 'אריחים': 'Tiles', 'משושים': 'Hexagons', 'שמי לילה': 'Night sky', 'שרטוט': 'Blueprint', 'שזיף': 'Plum', 'חלק (הכי מהיר)': 'Plain (fastest)' };
@@ -247,10 +252,14 @@ const say = (he, en) => (S.lang === 'en' ? en : he), tr = s => say(s, EN[s] ?? s
 // ================================================================ settings
 const DEFAULTS = { lang: /^(he|iw)\b/i.test(navigator.language) ? 'he' : 'en',   // the device's language, until someone presses the language button
    name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
-  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, muted: false, langSet: false };
+  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: false, eatSound: 'soft', volume: 0.6, ring: 'auto', medals: 'original', muted: false, langSet: false };
 // Classic colours: hue, saturation, lightness, name. Only the hue is sent to the server.
 const ACCENTS = [['#ffc857', 'זהב'], ['#ff9f6b', 'אפרסק'], ['#ff8fa3', 'ורוד'], ['#c9a2ff', 'סגול'], ['#7cc4ff', 'תכלת'], ['#56e0c8', 'טורקיז'], ['#b5e655', 'ליים']];
 const accent = () => (ACCENTS[S.accent] || ACCENTS[0])[0], setAccent = () => document.documentElement.style.setProperty('--sun', accent());
+// The ring around my arrow on the map; auto follows the menu colour.
+const RINGS = { auto: ['כמו התפריט', 'var(--sun)'], white: ['לבן', '#ffffff'], red: ['אדום', '#ff5a52'], blue: ['כחול', '#4d8dff'], green: ['ירוק עלה', '#5fe07a'], magenta: ['מג׳נטה', '#ff4fd8'], violet: ['אינדיגו', '#8a6bff'] };
+ACCENTS.forEach(([c, n], i) => { RINGS['a' + i] = [n, c]; });
+const ringCol = () => (S.ring === 'auto' || !RINGS[S.ring] ? accent() : RINGS[S.ring][1]);
 const TONES = [[42, 78, 56, 'ענבר'], [22, 88, 57, 'כתום'], [4, 80, 58, 'אדום'], [345, 78, 66, 'ורוד'], [318, 62, 58, 'מג׳נטה'], [272, 58, 60, 'סגול'], [232, 66, 62, 'אינדיגו'], [208, 82, 56, 'כחול'], [186, 72, 46, 'טורקיז'], [158, 62, 44, 'אזמרגד'], [104, 52, 50, 'ירוק עלה'], [66, 70, 50, 'ליים'], [30, 34, 46, 'חימר'], [210, 14, 66, 'כסוף']];
 let S = { ...DEFAULTS };
 try { S = { ...S, ...JSON.parse(store.get('ss_settings') || '{}') }; } catch {}
@@ -814,7 +823,8 @@ function record(len = game.mass, kills = game.kills) {
   return best.len > startBest.len || best.kills > startBest.kills;
 }
 function showBest() { $('best').hidden = !best.len; $('best').textContent = say(`השיא שלך: ${bestText()}`, `Your best: ${bestText()}`); }
-const MEDAL = ['#ff9d5c', '#c9d6de', '#c98bff'];   // places 1-3 on the map; kept apart from the gold, turquoise and red marks
+const MEDALS = { original: ['מקוריים', '#ff9d5c', '#c9d6de', '#c98bff'], medals: ['מדליות', '#ffd24a', '#d5dde6', '#d98a4e'], neon: ['ניאון', '#ff4fd8', '#3fe8ff', '#b8ff3c'], pastel: ['פסטל', '#ffb3c7', '#b9e3ff', '#d9c8ff'], sunset: ['שקיעה', '#ffb14a', '#ff6f7d', '#c07bff'], ice: ['קרח', '#ffffff', '#9fe0ff', '#5fa8ff'], forest: ['יער', '#a8f06a', '#ffe08a', '#5fd39a'] };
+let MEDAL; const setMedals = () => { MEDAL = (MEDALS[S.medals] || MEDALS.original).slice(1); }; setMedals();   // places 1-3 in the leaderboard and on the map; the original three are kept apart from the gold, turquoise and red marks
 const markCol = k => k.col || (k.death ? '#ff3b30' : k.near ? '#4fe3d2' : '#ffc857'), markLife = k => (k.death ? 60000 : k.near ? 15000 : 25000);
 function leaveGame() {
   const was = game.on, side = was && !$('panel').hidden; $('glow').classList.remove('on');
@@ -1281,9 +1291,9 @@ function drawMini(me, R, pn) {   // 25 times a second is plenty for a map this s
   if (S.arrows) for (const k of game.marks) { const x = k.x / R * 126, y = k.y / R * 126, z = k.death ? 9 : 6; mctx.strokeStyle = markCol(k); mctx.lineWidth = k.death ? 5 : 4; mctx.beginPath(); mctx.moveTo(x - z, y - z); mctx.lineTo(x + z, y + z); mctx.moveTo(x + z, y - z); mctx.lineTo(x - z, y + z); mctx.stroke(); }
   for (const q of game.pals.values()) dot(q.x / R * 126, q.y / R * 126, 6.5, q.col, q.id === game.follow);
   if (me) {   // me: a white arrowhead pointing where I am heading, inside a ring that keeps spreading out
-    const x = me.pts[0] / R * 126, y = me.pts[1] / R * 126, k = Math.min(1, 108 / (Math.hypot(x, y) || 1)), z = W <= 700 || H <= 480 ? 2.6 : 2.1, p = calm.matches ? .5 : pn / 1800 % 1;   // held just inside the rim; larger on the small phone map
+    const x = me.pts[0] / R * 126, y = me.pts[1] / R * 126, k = Math.min(1, 112 / (Math.hypot(x, y) || 1)), z = W <= 700 || H <= 480 ? 2 : 1.6, p = calm.matches ? .5 : pn / 1800 % 1;   // held just inside the rim; larger on the small phone map
     mctx.save(); mctx.translate(x * k, y * k); mctx.scale(z, z);
-    mctx.beginPath(); mctx.arc(0, 0, 7.5 + 13 * (1 - (1 - p) ** 2), 0, TAU); mctx.globalAlpha = 1 - p; mctx.strokeStyle = accent(); mctx.lineWidth = 2.4; mctx.stroke(); mctx.globalAlpha = 1;
+    mctx.beginPath(); mctx.arc(0, 0, 7.5 + 13 * (1 - (1 - p) ** 2), 0, TAU); mctx.globalAlpha = 1 - p; mctx.strokeStyle = ringCol(); mctx.lineWidth = 2.4; mctx.stroke(); mctx.globalAlpha = 1;
     mctx.rotate(me.ang); mctx.beginPath(); mctx.moveTo(10, 0); mctx.lineTo(-7, -7.5); mctx.lineTo(-3.5, 0); mctx.lineTo(-7, 7.5); mctx.closePath();
     mctx.lineJoin = 'round'; mctx.strokeStyle = '#071820'; mctx.lineWidth = 3.5; mctx.stroke(); mctx.fillStyle = '#ffffff'; mctx.fill(); mctx.restore();
   }
@@ -1536,6 +1546,17 @@ const eatPick = () => { const s = sel('eatSound', Object.fromEntries(Object.entr
 const volumeNote = () => (S.muted ? say('מושתק כרגע. הזזה מחזירה את הצלילים', 'Muted now. Move it to turn sounds back on') : say('S בזמן המשחק משתיק ומחזיר', 'S during a match mutes and unmutes'));
 const volumeRange = () => { const r = range('volume', 0, 1, .05); r.addEventListener('input', () => { S.muted = false; save(); showMute(); r.closest('.set').querySelector('small').textContent = volumeNote(); }); r.onchange = () => sfx.kill(); return r; };   // let go of the slider to hear it
 const range = (key, min, max, step) => { const r = el('input', { type: 'range', min, max, step, oninput() { S[key] = +this.value; save(); } }); r.value = S[key]; return r; };
+// One line showing the chosen colour; clicking it opens the round colour buttons below. Only one is open at a time.
+function swatches(title, key, items, paint, then) {
+  const now = items[S[key]] ? String(S[key]) : Object.keys(items)[0], box = el('div', { className: 'tones' }), name = el('small'), dot = el('i');
+  const show = it => { name.textContent = tr(it[0]); dot.style.background = paint(it); };
+  for (const [k, it] of Object.entries(items)) {
+    const b = el('button', { type: 'button', className: 'tone', title: tr(it[0]), onclick() { S[key] = k; save(); show(it); for (const o of box.children) o.setAttribute('aria-pressed', o === b); if (then) then(); } });
+    b.style.background = paint(it); b.setAttribute('aria-label', tr(it[0])); b.setAttribute('aria-pressed', k === now); box.append(b);
+  }
+  show(items[now]);
+  const f = el('details', { className: 'fold' }, el('summary', {}, el('span', { textContent: title }), name, dot), box); f.setAttribute('name', 'colours'); return f;
+}
 function renderTab() {
   for (const k in TABS) { $('tab-' + k).setAttribute('aria-selected', k === tab); $('tab-' + k).textContent = tr(TABS[k]); }
   $('tabs').style.setProperty('--i', Object.keys(TABS).indexOf(tab)); const open = $('more') && $('more').open;
@@ -1557,11 +1578,13 @@ function renderTab() {
       lab('אוכל'), picks('food', FOODS, (g, k) => { [20, 130, 210, 300].forEach((h, i) => g.drawImage(foodSprite(h, k), 8 + i * 52, 24 + (i % 2) * 8, 48, 48)); }));
   } else {
     const pals = el('input', { type: 'text', value: S.friends, placeholder: say('לדוגמה: נועה, דני', 'For example: Noa, Danny'), autocomplete: 'off', oninput() { S.friends = this.value; setFriends(); save(); } }); pals.setAttribute('aria-label', say('שמות החברים', "Friends' names"));
-    const cols = el('div', { className: 'tones' }), note = (he, en) => el('p', { className: 'note', textContent: say(he, en) }), head = (he, en) => el('div', { className: 'lab', textContent: say(he, en) });
-    ACCENTS.forEach(([c, n], i) => { const b = el('button', { type: 'button', className: 'tone', title: tr(n), onclick() { S.accent = i; save(); setAccent(); [...cols.children].forEach((x, j) => x.setAttribute('aria-pressed', i === j)); } }); b.style.background = c; b.setAttribute('aria-label', tr(n)); b.setAttribute('aria-pressed', c === accent()); cols.append(b); });
+    const note = (he, en) => el('p', { className: 'note', textContent: say(he, en) }), head = (he, en) => el('div', { className: 'lab', textContent: say(he, en) });
     const aids = el('input', { type: 'checkbox', className: 'sw', checked: S.arrows || S.top3 || S.keys, onchange() { S.arrows = S.top3 = S.keys = this.checked; save(); if (game.on) $('keys').hidden = !S.keys; } });
     const code = el('input', { type: 'text', placeholder: say('הקוד', 'Code'), autocomplete: 'off' }); code.setAttribute('aria-label', say('הקוד', 'Code'));
-    B.append(head('צבע הממשק', 'Menu colour'), cols,
+    B.append(head('צבעים', 'Colours'),
+      swatches(say('צבע הממשק', 'Menu colour'), 'accent', Object.fromEntries(ACCENTS.map(([c, n], i) => [i, [n, c]])), a => a[1], setAccent),
+      swatches(say('הטבעת שלי במפה', 'My ring on the map'), 'ring', RINGS, r => r[1]),
+      swatches(say('צבעי שלושת הגדולים', 'Top 3 colours'), 'medals', MEDALS, ([, a, b, c]) => `conic-gradient(${a} 0 33.3%,${b} 33.3% 66.6%,${c} 66.6%)`, () => { setMedals(); if (game.on && game.lb) renderLb(); }),
       row(say('עוצמת קול', 'Volume'), volumeNote(), volumeRange()),
       row(say('עזרים על המסך', 'On-screen help'), say('חצים לאוכל, שלושת הגדולים במפה ורשימת המקשים. בזמן המשחק: M לשלושת הגדולים, H למקשים.', 'Food arrows, the top 3 on the map and the key list. During a match: M for the top 3, H for the keys.'), aids),
       head('חברים', 'Friends'), pals, note('כותבים את שמות הנחשים שלהם, עם פסיק ביניהם. כל חבר מקבל צבע וכוכב, ולחיצה על השם שלו ליד המפה מציגה חץ אליו.', "Type their snake names with commas between them. Each friend gets a colour and a star, and clicking their name by the map shows an arrow to them."),
