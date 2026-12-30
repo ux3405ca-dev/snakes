@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Snakes</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 23c8 4 6-13 13-9 4 2 6-2 6-5' fill='none' stroke='%23ff9f6b' stroke-width='6' stroke-linecap='round'/></svg>">
+<style>
+:root{--ink:#14121d;--panel:#1c1a26f8;--line:#ffffff17;--text:#f3f1f8;--dim:#a9a3bd;--sun:#ff9f6b;--glide:.7s cubic-bezier(.45,.05,.15,1);--on-sun:color-mix(in srgb,var(--sun) 16%,#000);--coral:#ff7a5c;--font:"Avenir Next","Segoe UI Variable Display","Segoe UI",Ubuntu,"Noto Sans Hebrew",Cantarell,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--text);font:15px/1.45 var(--font)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+#ghost{pointer-events:none}
+#world,#game,#ghost{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#panel{position:fixed;inset:16px 16px auto auto;width:392px;max-width:calc(100vw - 32px);display:flex;flex-direction:column}
+#back{position:fixed;inset:16px 16px 16px auto;width:392px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;padding-top:var(--top,300px);overflow:hidden;background:var(--panel);border-radius:36px;box-shadow:0 24px 70px #0006,inset 0 0 0 1px var(--line);opacity:0;visibility:hidden;transform:translateX(70px);transition:opacity var(--glide),transform var(--glide),visibility .7s}
+#back.on{opacity:1;visibility:visible;transform:none}
+#top{padding:30px 26px 18px;text-align:center}
+h1{margin:0;direction:ltr;font-size:56px;font-weight:800;letter-spacing:-.045em;line-height:1}
+#playBox{margin-top:22px;display:grid;gap:10px;justify-items:center}
+#playBox>*{width:100%}
+#friendsBtn{background:none;border:0;padding:6px 14px;width:auto;border-radius:999px;color:var(--dim);font-weight:600}
+#friendsBtn:hover,#friendsBtn[aria-expanded=true]{color:var(--text)}
+#corner{position:fixed;top:20px;left:20px;display:flex;gap:8px;direction:ltr}
+#corner .btn{padding:9px 16px;font-size:14px;background:#262334f5}
+#corner .btn:hover{background:#373349}
+#homeBtn{animation:rise .7s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* the start page: the same elements, centred, without a panel behind them */
+#panel.home{inset:0;width:auto;max-width:none;align-items:center;justify-content:center;pointer-events:none}
+#panel.home>*{pointer-events:auto}
+.home #top{padding:0 16px;margin-top:-34px}
+.home h1{font-size:clamp(76px,min(11vw,19vh),160px)}
+.home #playBox{margin-top:30px;gap:12px;grid-template-columns:290px 172px;justify-content:center}
+.home #playBox>*{grid-column:1/-1}
+.home #name{grid-column:1}.home #play{grid-column:2}
+.home #name,.home #play{height:60px}
+.home #rooms{max-width:474px}
+#nav{display:flex;position:fixed;bottom:36px;left:50%;transform:translateX(-50%);visibility:hidden}
+.home #nav{visibility:visible}
+#nav .btn,#morph{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;background:#2a2639;border:0;color:#dcd7ea;border-radius:999px}
+#nav .btn{padding:13px 26px}
+#nav svg,#morph svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;transition:transform .5s cubic-bezier(.3,.9,.3,1)}
+#nav .btn:hover svg{transform:rotate(60deg)}
+#morph{position:fixed;pointer-events:none;overflow:hidden;white-space:nowrap}
+#nav .btn:hover{background:#373249;color:#fff}
+#death{animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+#more{margin-top:14px}#more summary{cursor:pointer;padding:12px 0;font-weight:650;color:var(--dim)}#more summary:hover,#more[open] summary{color:var(--text)}
+input[type=text]{width:100%;background:#ffffff10;border:1px solid var(--line);border-radius:999px;padding:12px 20px;min-width:0;unicode-bidi:plaintext;text-align:right}
+[dir=ltr] input[type=text]{text-align:left}
+input::placeholder{color:#958fa8}
+#name{font-size:19px;font-weight:600}
+.btn{border:1px solid var(--line);background:#ffffff10;border-radius:999px;padding:10px 18px;font-weight:600;white-space:nowrap;transition:background .15s}
+.btn:hover{background:#ffffff1f}
+.main{background:var(--sun);border-color:var(--sun);color:var(--on-sun);font-size:18px;font-weight:750;padding:14px}
+.main:hover{background:color-mix(in srgb,var(--sun) 78%,#fff)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;align-items:center}
+.row>input{flex:1}
+#playBox .row>*{padding-inline:15px}
+#status{color:var(--dim);font-size:13px;display:flex;justify-content:center;gap:4px 14px;flex-wrap:wrap}
+#tabs{position:relative;display:flex;margin:0 20px 4px;padding:4px;background:#ffffff0d;border-radius:999px}
+#tabs::before{content:"";position:absolute;inset-block:4px;inset-inline-start:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--sun);transform:translateX(calc(var(--i,0)*-100%));transition:transform .38s cubic-bezier(.3,.9,.3,1)}
+[dir=ltr] #tabs::before{transform:translateX(calc(var(--i,0)*100%))}
+#tabs button{position:relative;flex:1 1 0;min-width:0;background:none;border:0;border-radius:999px;padding:8px 4px;color:var(--dim);font-weight:600;transition:color .3s}
+#tabs button:hover{color:var(--text)}
+#tabs button[aria-selected=true]{color:var(--on-sun)}
+#body{flex:1;overflow:auto;padding:18px 24px 24px;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+.lab{font-weight:650;margin:18px 0 8px}.lab:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick{padding:0;border:1px solid var(--line);background:#ffffff08;border-radius:20px;overflow:hidden;font-size:12.5px;font-weight:600}
+.pick canvas{display:block;width:100%;height:52px}
+.row>.pick{width:calc((100% - 16px)/3)}
+.pick span{display:block;padding:5px 4px 7px}
+.pick[aria-pressed=true]{border-color:var(--sun);box-shadow:inset 0 0 0 1px var(--sun)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.set small,.note{display:block;color:var(--dim);font-size:12.5px;font-weight:400}
+.set select{background:#2a2737;border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.set input[type=range]{width:120px}
+input[type=range]{accent-color:var(--sun)}
+.sw{appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:#ffffff26;position:relative;margin:0;cursor:pointer;transition:background .15s}
+.sw::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;inset-inline-start:3px;transition:transform .15s}
+.sw:checked{background:var(--sun)}.sw:checked::after{transform:translateX(-18px)}[dir=ltr] .sw:checked::after{transform:translateX(18px)}
+.tones{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;margin-bottom:20px}
+.tone{aspect-ratio:1;border-radius:50%;border:0;padding:0;box-shadow:inset 0 -5px 9px #0004}
+.tone[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0009}
+#hud button{pointer-events:auto}
+#lb{position:absolute;top:16px;right:16px;width:210px;margin:0;padding:0;list-style:none;font-size:13.5px}
+#lb li{display:flex;gap:8px;padding:2px 0;color:#dedaea}
+#lb i{font-style:normal;width:18px;text-align:right;flex:none;color:var(--dim)}
+#lb span{flex:1;unicode-bidi:plaintext;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lb .me{color:var(--sun);font-weight:700}#lb .me i{color:inherit}
+#len{text-align:left;position:absolute;left:20px;bottom:18px;font-size:14px;color:#dedaea}
+#len b{display:block;font-size:34px;line-height:1;letter-spacing:-.02em;color:#fff}
+[dir=ltr] #lb span{text-align:left}
+#mini{position:absolute;right:16px;bottom:16px;width:132px;height:132px}
+#legend{position:absolute;right:160px;bottom:40px;margin:0;padding:0;list-style:none;font-size:11.5px;line-height:1.45;font-weight:500;max-width:120px;direction:ltr}
+#legend li{opacity:.8;padding:1px 9px;border-radius:999px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#keys{position:absolute;left:20px;bottom:92px;margin:0;display:grid;grid-template-columns:auto auto;gap:3px 9px;align-items:center;font-size:12px;color:#dedaea;background:#1c1a26b8;border-radius:20px;padding:12px 15px;opacity:.85}
+#keys dt{justify-self:start;direction:ltr;min-width:22px;padding:0 6px;border:1px solid #ffffff59;border-radius:5px;text-align:center;font-weight:650;line-height:1.5}#keys dd{margin:0}
+@media (pointer:coarse),(max-width:700px),(max-height:480px){#keys{display:none}}
+#best{color:var(--dim);font-size:13px}
+#newBest{color:var(--dim);margin:-6px 0 18px}#newBest.on{color:var(--sun);font-weight:700}
+#legend li[data-id]{pointer-events:auto;cursor:pointer}#legend li[data-id]:hover{background:#ffffff1f}#legend li.on,#legend li:hover{opacity:1}#legend li.on{background:#ffffff24}
+#mini{pointer-events:auto;cursor:pointer;border-radius:50%}
+#net{position:absolute;right:160px;bottom:18px;font-size:12px;direction:ltr;text-align:right;color:#dedaea}
+#bar{direction:ltr;position:absolute;top:16px;left:16px;display:flex;gap:8px}
+#bar .btn{background:#1c1a26cc;padding:8px 12px;font-size:13.5px}
+#notice{position:absolute;top:17%;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-size:24px;font-weight:750;color:var(--sun);background:#1c1a26d9;border-radius:999px;opacity:0;transition:opacity .25s;padding:8px 20px}
+#notice.on{opacity:1}
+#feed{text-align:left;position:absolute;top:64px;left:18px;font-size:13px}
+#boostBtn{position:absolute;right:28px;bottom:170px;width:84px;height:84px;border-radius:50%;background:var(--sun);opacity:.85;color:var(--on-sun);border:0;font-weight:750;touch-action:none}
+#death{position:fixed;inset:0;display:grid;place-items:center;background:#100e1999}
+#deathCard{background:var(--panel);border:1px solid var(--line);border-radius:32px;padding:28px;width:360px;max-width:calc(100vw - 32px)}
+#deathCard h2{margin:0;font-size:25px}
+#stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:14px;margin:20px 0}
+#stats b{display:block;font-size:24px;line-height:1.1}#stats span{color:var(--dim);font-size:13px}
+#toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#1c1a26f2;border:1px solid var(--line);border-radius:24px;padding:10px 20px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+#zoom{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;direction:ltr;font-size:12px;color:#dedaea;opacity:0;transition:opacity .35s}
+#zoom.on{opacity:.9}
+/* straight bands along the four sides with a crisp line at the very edge */
+#glow{--w:clamp(48px,8vmin,84px);position:absolute;inset:0;pointer-events:none;visibility:hidden;border:2px solid #ff3a3588;background:linear-gradient(to bottom,#ff2a2a56,#ff2a2a30 18%,#ff2a2a15 42%,#ff2a2a06 70%,transparent) top/100% var(--w) no-repeat,linear-gradient(to top,#ff2a2a56,#ff2a2a30 18%,#ff2a2a15 42%,#ff2a2a06 70%,transparent) bottom/100% var(--w) no-repeat,linear-gradient(to right,#ff2a2a56,#ff2a2a30 18%,#ff2a2a15 42%,#ff2a2a06 70%,transparent) left/var(--w) 100% no-repeat,linear-gradient(to left,#ff2a2a56,#ff2a2a30 18%,#ff2a2a15 42%,#ff2a2a06 70%,transparent) right/var(--w) 100% no-repeat}
+#glow.on{animation:glow 4.6s ease-in-out}
+@keyframes glow{0%{visibility:visible;opacity:0}22%{opacity:1}44%{opacity:.6}64%{opacity:1}100%{visibility:visible;opacity:0}}
+#again kbd{font:inherit;font-size:12px;opacity:.65;margin-inline-start:8px}
+#zoom i{position:relative;width:120px;height:2px;border-radius:2px;background:#ffffff40}
+#zoom i::before{content:"";position:absolute;left:var(--live);top:-3px;width:1px;height:8px;background:#ffffff80}
+#zoom i::after{content:"";position:absolute;left:var(--at);top:-3px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--sun)}
+#zoom b{font-weight:600;min-width:34px}
+@media (max-width:700px){#back{inset:auto 8px 8px 8px;width:auto;max-width:none;height:76vh}#panel:not(.home){inset:calc(24vh - 8px) 8px auto 8px;width:auto;max-width:none}.home #playBox{grid-template-columns:min(300px,86vw)}.home #name,.home #play{grid-column:1}#panel:not(.home) #top{padding:18px 18px 12px}#body{padding:14px 18px}#lb{width:150px;font-size:12px}#lb li:nth-child(n+6):not(.me){display:none}#mini{width:88px;height:88px}#net,#legend{right:112px}#boostBtn{bottom:120px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="game" aria-label="זירת המשחק"></canvas>
+<canvas id="ghost" aria-hidden="true" hidden></canvas>
+
+<div id="hud" hidden>
+  <div id="glow" aria-hidden="true"></div>
+  <div id="bar"><button class="btn" id="openPanel">תפריט</button><button class="btn" id="invite" title="לחיצה מעתיקה קישור. חבר שיפתח אותו ייכנס לחדר הזה"></button></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="notice" role="status"></div>
+  <ol id="lb"></ol>
+  <div id="len"><b id="lenNum">0</b><span id="rank"></span></div>
+  <ul id="legend"></ul>
+  <div id="zoom" aria-hidden="true"><i></i><b></b></div>
+  <dl id="keys" hidden><dt>Space</dt><dd>טורבו</dd><dt>+ −</dt><dd>זום</dd><dt>0</dt><dd>איפוס הזום</dd><dt>M</dt><dd>שלושת הגדולים במפה</dd><dt>F</dt><dd>חץ לחבר הבא</dd><dt>Esc</dt><dd>תפריט</dd><dt>H</dt><dd>הסתרת הרשימה</dd></dl>
+  <div id="net"></div>
+  <canvas id="mini" width="264" height="264"></canvas>
+  <button id="boostBtn" hidden>טורבו</button>
+</div>
+
+<div id="back" inert>
+  <div id="tabs" role="tablist"></div>
+  <div id="body"></div>
+</div>
+<section id="panel" class="home" aria-label="תפריט">
+  <div id="top">
+    <h1>snakes</h1>
+    <form id="playBox">
+      <input type="text" id="name" maxlength="16" placeholder="השם שלך" aria-label="השם שלך" autocomplete="off" spellcheck="false">
+      <button class="btn main" id="play" disabled>שחק</button>
+      <button type="button" id="friendsBtn" aria-expanded="false" aria-controls="rooms">משחק עם חברים</button>
+      <div class="row" id="rooms" hidden><input type="text" id="code" maxlength="4" placeholder="קוד חדר" aria-label="קוד חדר" autocomplete="off"><button type="button" class="btn" id="joinCode">הצטרפות</button><button type="button" class="btn" id="create">חדר פרטי חדש</button></div>
+      <div id="status"><span id="conn">מתחברים…</span><span id="best" hidden></span></div>
+    </form>
+    <div id="liveBox" class="row" style="margin-top:20px" hidden><button class="btn main" id="resume" style="flex:1">חזרה למשחק</button><button class="btn" id="leave">יציאה מהמשחק</button></div>
+  </div>
+  <div id="nav"><button class="btn" id="navGo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.500-2-3.500-2.400 1a7.600 7.600 0 0 0-2.600-1.500L14 2.500h-4L9.600 5A7.600 7.600 0 0 0 7 6.500l-2.400-1-2 3.500 2 1.500a7.600 7.600 0 0 0 0 3l-2 1.500 2 3.500 2.400-1a7.600 7.600 0 0 0 2.600 1.500l.4 2.500h4l.4-2.500a7.600 7.600 0 0 0 2.600-1.500l2.400 1 2-3.500z"/></svg><span>התאמה אישית</span></button></div>
+</section>
+<div id="corner"><button class="btn" id="lang"></button><button class="btn" id="homeBtn" hidden>חזרה למסך הראשון</button></div>
+
+<div id="death" hidden><div id="deathCard" role="dialog" aria-labelledby="deathTitle">
+  <h2 id="deathTitle"></h2><div id="stats"></div><div id="newBest"></div>
+  <div class="row"><button class="btn main" id="again" style="flex:1">עוד סיבוב<kbd>רווח</kbd></button><button class="btn" id="toMenu">תפריט</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id), TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const adiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+// names and signed numbers keep their own direction inside a Hebrew sentence
+const iso = v => `\u2068${v}\u2069`;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+// ================================================================ language
+// Hebrew is written in place. say() picks between two versions; tr() looks up fixed labels in the list below.
+const EN = { 'תפריט': 'Menu', 'לחיצה מעתיקה קישור. חבר שיפתח אותו ייכנס לחדר הזה': 'Click to copy a link. A friend who opens it joins this room', 'זירת המשחק': 'Game arena',
+  'טורבו': 'Boost', 'זום': 'Zoom', 'איפוס הזום': 'Reset zoom', 'שלושת הגדולים במפה': 'Top 3 on the map', 'חץ לחבר הבא': 'Arrow to next friend', 'הסתרת הרשימה': 'Hide this list',
+  'השם שלך': 'Your name', 'שחק': 'Play', 'משחק עם חברים': 'Play with friends', 'קוד חדר': 'Room code', 'הצטרפות': 'Join', 'חדר פרטי חדש': 'New private room', 'מתחברים…': 'Connecting…',
+  'חזרה למשחק': 'Back to the game', 'יציאה מהמשחק': 'Leave game', 'התאמה אישית': 'Customize', 'הגדרות': 'Settings', 'חזרה למסך הראשון': 'Back to start', 'עוד סיבוב': 'Play again', 'רווח': 'Space',
+  'נחש': 'Snake', 'זירה': 'Arena', 'אורח': 'Guest',
+  'זהב': 'Gold', 'אפרסק': 'Peach', 'ורוד': 'Pink', 'סגול': 'Purple', 'תכלת': 'Sky', 'טורקיז': 'Turquoise', 'ליים': 'Lime', 'ענבר': 'Amber', 'כתום': 'Orange', 'אדום': 'Red', 'מג׳נטה': 'Magenta', 'אינדיגו': 'Indigo', 'כחול': 'Blue', 'אזמרגד': 'Emerald', 'ירוק עלה': 'Leaf green', 'חימר': 'Clay', 'כסוף': 'Silver',
+  'פופ קצר': 'Short pop', 'פופ רך': 'Soft pop', 'בועה': 'Bubble', 'פופ עמוק': 'Deep pop', 'נקישה עדינה': 'Light tick', 'הצליל הקודם': 'The old sound', 'בלי צליל': 'No sound',
+  'קלאסי': 'Classic', 'שקיעה': 'Sunset', 'טיגריס': 'Tiger', 'זברה': 'Zebra', 'נמר': 'Leopard', 'ג׳ירפה': 'Giraffe', 'פרה': 'Cow', 'חיפושית': 'Ladybug', 'קוי': 'Koi', 'דרקון': 'Dragon', 'פיצה': 'Pizza', 'דונאט': 'Donut', 'חלת דבש': 'Honeycomb', 'לבבות': 'Hearts', 'פרחים': 'Flowers', 'מירוץ': 'Racing', 'גלקסיה': 'Galaxy', 'זוהר הקוטב': 'Aurora', 'ברק': 'Lightning', 'חצים': 'Arrows', 'גלים': 'Waves', 'חד־קרן': 'Unicorn', 'בצבע שלך': 'In your colour', 'חיות': 'Animals', 'טעים': 'Tasty', 'זוהר': 'Glowing', 'דוגמאות': 'Patterns', 'רקע': 'Background', 'אוכל': 'Food',
+  'גחלת': 'Ember', 'כפור': 'Frost', 'דבורה': 'Bee', 'מקל מנטה': 'Candy cane', 'אלמוג': 'Coral', 'ניאון': 'Neon', 'אבטיח': 'Watermelon', 'קשת': 'Rainbow', 'מצולות': 'Abyss', 'טחב': 'Moss', 'לבה': 'Lava', 'מעגל חשמלי': 'Circuit', 'פירות יער': 'Berry', 'רוח רפאים': 'Ghost', 'בין ערביים': 'Dusk', 'דומינו': 'Domino',
+  'כדורי אור': 'Light orbs', 'סוכריות': 'Candy', 'יהלומים': 'Gems', 'כוכבים': 'Stars', 'בועות': 'Bubbles', 'נקודות': 'Dots', 'גולות זכוכית': 'Glass marbles', 'כוכבי לכת': 'Planets', 'פירות': 'Fruit', 'דונאטס': 'Donuts', 'גלידות': 'Ice cream', 'עכברים': 'Mice', 'פטריות': 'Mushrooms', 'מקוריים': 'Original', 'חמים': 'Warm', 'קרירים': 'Cool', 'ורודים': 'Pink', 'ירוקים': 'Green', 'זהובים': 'Gold',
+  'שונית': 'Reef', 'ערב': 'Evening', 'ערפילית': 'Nebula', 'קווי גובה': 'Contours', 'ג׳ונגל': 'Jungle', 'מדבר בלילה': 'Night desert', 'קרח': 'Ice', 'מגמה': 'Magma', 'אריחים': 'Tiles', 'משושים': 'Hexagons', 'שמי לילה': 'Night sky', 'שרטוט': 'Blueprint', 'שזיף': 'Plum', 'חלק (הכי מהיר)': 'Plain (fastest)' };
+const say = (he, en) => (S.lang === 'en' ? en : he), tr = s => say(s, EN[s] ?? s);
+
+// ================================================================ settings
+const DEFAULTS = { lang: 'he', name: '', skin: 'sunset', hue: 42, bg: 'nebula', food: 'orb', foodColor: 'original', foodSize: 1, zoom: 1,
+  view: 'smooth', heads: false, arrows: true, top3: true, keys: true, accent: 1, far: true, friends: '', filler: true, edgeGlow: true, tone: 1, res: 'auto', myName: true, rivalSkins: true, fps: true, eatSound: 'soft', volume: 0.6 };
+// Classic colours: hue, saturation, lightness, name. Only the hue is sent to the server.
+const ACCENTS = [['#ffc857', 'זהב'], ['#ff9f6b', 'אפרסק'], ['#ff8fa3', 'ורוד'], ['#c9a2ff', 'סגול'], ['#7cc4ff', 'תכלת'], ['#56e0c8', 'טורקיז'], ['#b5e655', 'ליים']];
+const accent = () => (ACCENTS[S.accent] || ACCENTS[0])[0], setAccent = () => document.documentElement.style.setProperty('--sun', accent());
+const TONES = [[42, 78, 56, 'ענבר'], [22, 88, 57, 'כתום'], [4, 80, 58, 'אדום'], [345, 78, 66, 'ורוד'], [318, 62, 58, 'מג׳נטה'], [272, 58, 60, 'סגול'], [232, 66, 62, 'אינדיגו'], [208, 82, 56, 'כחול'], [186, 72, 46, 'טורקיז'], [158, 62, 44, 'אזמרגד'], [104, 52, 50, 'ירוק עלה'], [66, 70, 50, 'ליים'], [30, 34, 46, 'חימר'], [210, 14, 66, 'כסוף']];
+let S = { ...DEFAULTS };
+try { S = { ...S, ...JSON.parse(store.get('ss_settings') || '{}') }; } catch {}
+if (!TONES[S.tone]) S.tone = 0;
+if (!(S.v >= 2)) { S.heads = false; S.view = 'smooth'; delete S.ring; }   // settings saved before the head circles became optional
+if (!(S.v >= 3)) { S.v = 3; if (S.sound === false) S.volume = 0; delete S.sound; }   // one volume slider instead of a slider and a switch
+if (S.v < 4) { S.v = 4; if (S.skin === 'classic' || S.skin === 'frost') S.skin = 'sunset'; if (!S.accent) S.accent = 1; }
+if (!(S.v >= 5)) { S.v = 5; if (S.bg === 'reef' || S.bg === 'dusk') S.bg = 'nebula'; }   // new default snake and menu colour
+const clock = () => performance.timeOrigin + performance.now();   // like Date.now(), with fractions of a millisecond
+const best = { len: 0, kills: 0 };   // personal records, kept in this browser
+try { Object.assign(best, JSON.parse(store.get('ss_best') || '{}')); } catch {}
+// Friends are recognised by snake name only (the server has no friend list). Each gets a colour of their own.
+const FRIEND_COLS = ['#8dff7a', '#ff8ad8', '#7cc4ff', '#f2ff6b', '#ff7d7d'], norm = n => n.trim().toLowerCase();
+let friends = new Map();
+const setFriends = () => { friends = new Map(S.friends.split(/[,\n]/).map(norm).filter(Boolean).map((n, i) => [n, FRIEND_COLS[i % FRIEND_COLS.length]])); };
+setFriends();
+const save = () => store.set('ss_settings', JSON.stringify(S));
+
+// ================================================================ sound
+// Everything is synthesised: soft notes from one scale, through a gentle low-pass filter and a short, quiet echo.
+let ac = null, bus = null, touched = false;
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { touched = true; }, { once: true, capture: true });
+function mixer(c) {
+  const m = c.createGain(), lp = c.createBiquadFilter(), d = c.createDelay(1), wet = c.createGain(), fb = c.createGain(), safe = c.createDynamicsCompressor();
+  lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = .3; d.delayTime.value = .17; wet.gain.value = .2; fb.gain.value = .28;
+  safe.threshold.value = -14; safe.ratio.value = 6;
+  m.connect(lp); lp.connect(safe); lp.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(safe); safe.connect(c.destination);
+  const n = c.createBuffer(1, c.sampleRate, c.sampleRate), x = n.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
+  return { c, in: m, noise: n };
+}
+function audio() {
+  if (!S.volume || !touched) return null;
+  try { if (!ac) { ac = new AudioContext(); bus = mixer(ac); } } catch { return null; }
+  if (ac.state === 'suspended') ac.resume();
+  return bus;
+}
+function envelope(g, t, vol, rise, dur) { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(Math.max(.0001, vol * S.volume * loud), t + rise); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
+function note(f, dur, vol, { at = 0, rise = .008, to = f, type = 'sine', over = 0 } = {}) {   // over: a quiet octave on top, for a bell-like tone
+  const b = audio(); if (!b) return; const t = b.c.currentTime + at;
+  for (const [k, v] of over ? [[1, 1], [2, over]] : [[1, 1]]) {
+    const o = b.c.createOscillator(), g = b.c.createGain(); o.type = type; o.frequency.setValueAtTime(f * k, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to * k, t + dur * .7);
+    envelope(g, t, vol * v, rise, dur / k); o.connect(g).connect(b.in); o.start(t); o.stop(t + dur + .02);
+  }
+}
+function air(from, to, dur, vol, rise) {   // filtered noise: a whoosh
+  const b = audio(); if (!b) return; const t = b.c.currentTime, o = b.c.createBufferSource(), q = b.c.createBiquadFilter(), g = b.c.createGain();
+  o.buffer = b.noise; o.loop = true; q.type = 'bandpass'; q.Q.value = .8; q.frequency.setValueAtTime(from, t); q.frequency.exponentialRampToValueAtTime(to, t + dur);
+  envelope(g, t, vol, rise, dur); o.connect(q).connect(g).connect(b.in); o.start(t, Math.random() * .5); o.stop(t + dur + .02);
+}
+let lastEat = 0, giantAt = 0, loud = 1, run = 0;
+const hz = n => 392 * 2 ** (n / 12);
+const EATS = {
+  pop: { n: 'פופ קצר', play() { note(170, .09, .3, { to: 430, rise: .004 }); } },
+  soft: { n: 'פופ רך', play() { const f = 230 * (.94 + Math.random() * .12); note(f, .1, .2, { to: f * 1.35, rise: .02 }); } },   // these three vary a little each time, so a run of food doesn't sound mechanical
+  bubble: { n: 'בועה', play() { const f = 300 * (.9 + Math.random() * .25); note(f, .07, .16, { to: f * 1.7, rise: .01 }); } },
+  low: { n: 'פופ עמוק', play() { const f = 125 * (.94 + Math.random() * .12); note(f * 1.5, .1, .32, { to: f, rise: .008 }); } },
+  tick: { n: 'נקישה עדינה', play() { air(2400, 1300, .045, .5, .002); } },
+  old: { n: 'הצליל הקודם', play() { note(420 + Math.random() * 120, .07, .16, { to: 760, rise: .003 }); } },
+  off: { n: 'בלי צליל', play() {} },
+};
+const sfx = {
+  eat() {   // quiet, and quieter still during a run of food, so a feast is a murmur and not a drum roll
+    const n = performance.now(), gap = n - lastEat; if (gap < 110) return;
+    run = Math.min(4, Math.max(0, run - gap / 400) + 1); lastEat = n; loud = .65 / Math.sqrt(run); (EATS[S.eatSound] || EATS.soft).play(); loud = 1;
+  },
+  boost() { air(380, 1000, .5, .15, .06); },   // answers the key at once, then trails off
+  start() { note(hz(0), .3, .055, { over: .25 }); note(hz(7), .45, .055, { at: .11, over: .25 }); },
+  kill() { [0, 4, 7, 12].forEach((n, i) => note(hz(n), .5 + i * .08, .065, { at: i * .075, over: .3 })); },
+  die() { [7, 3, 0].forEach((n, i) => note(hz(n), i < 2 ? .4 : .9, .075, { at: i * .15, over: .25 })); },   // the start sound's bells, falling instead of rising
+  giant() { for (const at of [0, .34]) note(98, .5, .13, { at, to: 87, rise: .06, over: .5 }); },
+};
+function giants(list, me, pn) {   // a low double thump when a much thicker snake's head comes close, at most every 20 seconds
+  if (!me || pn - giantAt < 20000) return;
+  if (list.some(s => s.r > 28 && s.r > me.r * 1.6 && Math.hypot(s.pts[0] - me.pts[0], s.pts[1] - me.pts[1]) < 480 + s.r)) { giantAt = pn; sfx.giant(); }
+}
+
+// ================================================================ skins — our own designs
+// A skin is a base colour plus stroke layers along the spine: c colour, w width (1 = body), d dash pattern in body radii,
+// cap, v animation speed. A few long strokes are far cheaper than hundreds of circles per snake.
+const SKINS = {
+  classic: { n: 'קלאסי', hueful: 1, eye: '#1b2a33' },
+  ember: { n: 'גחלת', hue: 14, base: '#e8431f', edge: '#5a1206', L: [{ c: '#ffb02e', w: .62, d: [1.1, 1.3], cap: 'round', v: 3 }, { c: '#fff0b8', w: .22, d: [.8, 1.6], cap: 'round', v: 3 }] },
+  frost: { n: 'כפור', hue: 195, base: '#bfeaf7', edge: '#2a7391', L: [{ c: '#6cc5e6', w: 1, d: [.35, 1.5] }, { c: '#ffffff', w: .26, d: [0, 1.85], cap: 'round' }] },
+  bee: { n: 'דבורה', hue: 48, base: '#ffc928', edge: '#3a2a00', L: [{ c: '#20201c', w: 1, d: [.9, 1.1] }] },
+  mint: { n: 'מקל מנטה', hue: 150, base: '#f5fff9', edge: '#17724d', L: [{ c: '#22b37a', w: 1, d: [.6, .6] }] },
+  coral: { n: 'אלמוג', hue: 2, base: '#e23a34', edge: '#2a0b0b', L: [{ c: '#191414', w: 1, d: [1.2, 2.8] }, { c: '#ffe27a', w: 1, d: [.35, .5, .35, 2.8], o: .35 }] },
+  neon: { n: 'ניאון', hue: 300, base: '#120c24', edge: '#ff3fd0', glow: '#ff3fd0', L: [{ c: '#30f2ff', w: .3, d: [1.4, 1], cap: 'round', v: 6 }] },
+  melon: { n: 'אבטיח', hue: 350, base: '#2f9e44', edge: '#12481d', L: [{ c: '#d8f5c0', w: .78 }, { c: '#fa5268', w: .62 }, { c: '#2b1216', w: .14, d: [0, .9], cap: 'round' }] },
+  gold: { n: 'זהב', hue: 45, base: '#d99a18', edge: '#5e3b00', glow: '#ffd55e', L: [{ c: '#ffe08a', w: .7, d: [.12, .5] }, { c: '#fff6cf', w: .18 }] },
+  prism: { n: 'קשת', hue: 280, cyc: 1, edge: '#ffffff' },
+  abyss: { n: 'מצולות', hue: 220, base: '#0d1f4a', edge: '#5b8cff', glow: '#5b8cff', L: [{ c: '#5b8cff', w: .42, d: [0, 2.4], cap: 'round' }, { c: '#d9f2ff', w: .16, d: [0, 2.4], cap: 'round' }] },
+  moss: { n: 'טחב', hue: 90, base: '#7da33f', edge: '#26350d', L: [{ c: '#3d5718', w: .7, d: [.2, 1.5], cap: 'round' }, { c: '#dbe58c', w: .16 }] },
+  lava: { n: 'לבה', hue: 20, base: '#241a1c', edge: '#ff5a1f', glow: '#ff5a1f', L: [{ c: '#ff5a1f', w: .55, d: [.5, .5, .1, .6], v: 1.5 }, { c: '#ffd166', w: .25, d: [.4, 1.3], v: 1.5 }] },
+  zigzag: { n: 'מעגל חשמלי', hue: 140, base: '#0f2b22', edge: '#48e69b', L: [{ c: '#48e69b', w: .75, d: [.12, 1.4] }, { c: '#48e69b', w: .12 }, { c: '#eafff4', w: .32, d: [0, 1.52], cap: 'round', v: 4 }] },
+  berry: { n: 'פירות יער', hue: 325, base: '#b3246e', edge: '#430a28', L: [{ c: '#ffd3e6', w: .24, d: [0, .95], cap: 'round' }] },
+  ghost: { n: 'רוח רפאים', hue: 210, base: '#dfe8ee', edge: '#8fa5b5', L: [{ c: '#ffffff', w: .5 }] },
+  dusk: { n: 'בין ערביים', hue: 265, base: '#5b3a8c', edge: '#22123b', L: [{ c: '#ff8f6b', w: .66, d: [1.6, 1.6] }, { c: '#ffd9a0', w: .28, d: [1.2, 2], o: -.2 }] },
+  sunset: { n: 'שקיעה', hue: 12, base: '#ff9a62', edge: '#4a1c48', P: [8, g => { const r = g.createLinearGradient(0, 0, 8, 0); ['#ff9a62', '#ff6f7d', '#b14f9e', '#6d3f9c', '#b14f9e', '#ff6f7d', '#ff9a62'].forEach((c, i) => r.addColorStop(i / 6, c)); g.fillStyle = r; g.fillRect(0, -1, 8.02, 2); }] },
+  tiger: { n: 'טיגריס', hue: 28, base: '#f58a1f', edge: '#3b1a04', P: [1.5, g => { g.fillStyle = '#1f1410'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * .1 + .4, d); g.quadraticCurveTo(d * .1 + .75, d * .5, d * .1 + .55, d * .06); g.quadraticCurveTo(d * .1 + 1.05, d * .5, d * .1 + .95, d); g.fill(); } }] },
+  zebra: { n: 'זברה', hue: 0, base: '#f7f5ef', edge: '#1a1a1a', P: [1.2, g => { g.fillStyle = '#1c1c1e'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(.3 - d * .15, d); g.lineTo(.62 - d * .1, -d * .25); g.lineTo(.86 - d * .15, d); g.fill(); } }] },
+  leopard: { n: 'נמר', hue: 38, base: '#eab04f', edge: '#4a2b0a', P: [2, g => { for (const [x, y, q] of [[.4, -.5, .3], [1.35, -.62, .24], [.95, .08, .32], [.25, .55, .25], [1.6, .55, .3], [1.85, -.1, .2]]) { g.beginPath(); g.arc(x, y, q * .6, 0, TAU); g.fillStyle = '#b9721f'; g.fill(); g.strokeStyle = '#3a200b'; g.lineWidth = .13; g.setLineDash([q * 1.3, q * .5]); g.beginPath(); g.arc(x, y, q * .85, 0, TAU); g.stroke(); } g.setLineDash([]); }] },
+  giraffe: { n: 'ג׳ירפה', hue: 32, base: '#f6e0ae', edge: '#6b3d12', P: [2, g => { g.fillStyle = '#b8702c'; g.strokeStyle = '#b8702c'; g.lineJoin = 'round'; g.lineWidth = .1; for (const a of [[.1, -.95, .85, -.95, .75, -.3, .2, -.4], [1.05, -.95, 1.85, -.95, 1.7, -.5, 1, -.35], [.1, -.15, .65, -.05, .55, .45, .05, .35], [.85, -.1, 1.75, -.25, 1.65, .35, .8, .4], [.2, .6, .95, .62, 1, .95, .15, .95], [1.2, .62, 1.8, .55, 1.9, .95, 1.25, .95]]) { g.beginPath(); for (let i = 0; i < 8; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); g.stroke(); } }] },
+  cow: { n: 'פרה', hue: 0, base: '#fbfaf6', edge: '#2b2b2b', P: [4, g => { g.fillStyle = '#26262a'; for (const [x, y, a, b, q] of [[.7, -.6, .55, .35, .3], [1.7, .45, .62, .38, -.4], [2.8, -.35, .5, .42, .5], [3.6, .7, .4, .3, 0], [.5, .8, .35, .25, 0]]) { g.beginPath(); g.ellipse(x, y, a, b, q, 0, TAU); g.fill(); } }] },
+  ladybug: { n: 'חיפושית', hue: 0, base: '#e5322d', edge: '#210606', P: [1.6, g => { g.fillStyle = '#1b0f10'; g.fillRect(-.02, -.05, 1.64, .1); for (const [x, y] of [[.4, -.52], [.4, .52], [1.2, -.62], [1.2, .62]]) { g.beginPath(); g.arc(x, y, .21, 0, TAU); g.fill(); } }] },
+  koi: { n: 'קוי', hue: 14, base: '#fffaf2', edge: '#8f3a1a', P: [6, g => { for (const [x, y, a, b, c] of [[1.2, -.25, 1, .6, '#f2602b'], [3.4, .35, .8, .55, '#f2602b'], [5, -.45, .55, .4, '#f2602b'], [2.4, .6, .3, .22, '#2a2530'], [4.3, -.6, .25, .2, '#2a2530']]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, .25, 0, TAU); g.fill(); } }] },
+  dragon: { n: 'דרקון', hue: 158, base: '#1f8a63', edge: '#0a3326', P: [1, g => { for (let j = 0; j < 2; j++) for (let k = -2; k <= 2; k++) { const x = j * .5, y = k * .5 + (j ? .25 : 0); g.beginPath(); g.arc(x + .25, y, .3, -Math.PI / 2, Math.PI / 2); g.fillStyle = j ? '#2fae7d' : '#27996d'; g.fill(); g.strokeStyle = '#0d4a36'; g.lineWidth = .06; g.stroke(); } }] },
+  pizza: { n: 'פיצה', hue: 40, base: '#f7c752', edge: '#a8602a', P: [3, g => { for (const [x, y, q] of [[.6, -.35, .33], [1.7, .4, .33], [2.6, -.45, .28]]) { g.beginPath(); g.arc(x, y, q, 0, TAU); g.fillStyle = '#c9321f'; g.fill(); g.strokeStyle = '#97200f'; g.lineWidth = .07; g.stroke(); } g.fillStyle = '#3f8f3a'; for (const [x, y] of [[1.15, -.6], [.4, .55], [2.3, .1]]) { g.beginPath(); g.ellipse(x, y, .16, .08, x, 0, TAU); g.fill(); } }] },
+  donut: { n: 'דונאט', hue: 335, base: '#ff9ac1', edge: '#9c5a2b', P: [3, g => { g.lineCap = 'round'; g.lineWidth = .11; [[.3, -.5], [.8, .3], [1.3, -.2], [1.7, .6], [2.1, -.6], [2.6, .1], [2.8, .65], [.2, .7], [1.2, -.75]].forEach(([x, y], i) => { g.strokeStyle = ['#fff', '#6fd6ff', '#ffe45c', '#8b5cff', '#5fe08c'][i % 5]; g.beginPath(); g.moveTo(x - Math.cos(i * 2) * .12, y - Math.sin(i * 2) * .12); g.lineTo(x + Math.cos(i * 2) * .12, y + Math.sin(i * 2) * .12); g.stroke(); }); }] },
+  honey: { n: 'חלת דבש', hue: 44, base: '#ffb81f', edge: '#6e3f00', P: [1.2, g => { g.strokeStyle = '#a86400'; g.lineWidth = .09; for (const [x, y] of [[0, 0], [1.2, 0], [.6, -1.03], [.6, 1.03], [.6, 0]]) { if (x === .6 && !y) continue; g.beginPath(); for (let k = 0; k < 7; k++) g.lineTo(x + Math.sin(k * TAU / 6) * .69, y + Math.cos(k * TAU / 6) * .69); g.stroke(); } }] },
+  hearts: { n: 'לבבות', hue: 345, base: '#ffd6e0', edge: '#a3204a', P: [1.5, g => { g.fillStyle = '#ee3f6d'; for (const [x, y, q] of [[.4, -.38, .34], [1.12, .4, .34]]) { g.beginPath(); g.moveTo(x - q, y); g.bezierCurveTo(x + q * .3, y - q * 1.5, x + q * 1.4, y - q * .7, x + q * .45, y); g.bezierCurveTo(x + q * 1.4, y + q * .7, x + q * .3, y + q * 1.5, x - q, y); g.fill(); } }] },
+  flowers: { n: 'פרחים', hue: 150, base: '#2f6b52', edge: '#12332a', P: [2, g => { for (const [x, y, c] of [[.5, -.4, '#ffd3e6'], [1.5, .4, '#fff3c4']]) { g.fillStyle = c; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * TAU / 5) * .22, y + Math.sin(k * TAU / 5) * .22, .17, 0, TAU); g.fill(); } g.fillStyle = '#ffb02e'; g.beginPath(); g.arc(x, y, .13, 0, TAU); g.fill(); } }] },
+  race: { n: 'מירוץ', hue: 0, base: '#f4f4f4', edge: '#d3202a', P: [1, g => { g.fillStyle = '#17171a'; for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) if (i + j & 1) g.fillRect(i * .5, -1 + j * .5, .5, .5); }] },
+  galaxy: { n: 'גלקסיה', hue: 262, base: '#1c1446', edge: '#7d5cff', glow: '#7d5cff', P: [8, g => { for (const [x, y, q, c] of [[1.6, -.2, 1.5, '#b43fd06e'], [4.6, .3, 1.6, '#3f7dff66'], [6.9, -.2, 1.1, '#ff5fa05c']]) { const r = g.createRadialGradient(x, y, 0, x, y, q); r.addColorStop(0, c); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(x - q, -1, q * 2, 2); } const f = rnd(5); g.fillStyle = '#fff'; for (let i = 0; i < 34; i++) { g.beginPath(); g.arc(.1 + f() * 7.8, f() * 1.8 - .9, .025 + f() * .055, 0, TAU); g.fill(); } }] },
+  aurora: { n: 'זוהר הקוטב', hue: 165, base: '#0c2436', edge: '#3ff0b8', glow: '#3ff0b8', v: 2, P: [8, g => { for (const [y, c, a, o] of [[-.3, '#3ff0b8b0', .3, 0], [.15, '#4fa8ffa0', .35, 2], [.45, '#b06cffa0', .25, 4]]) { g.strokeStyle = c; g.lineWidth = .32; g.beginPath(); for (let x = -.1; x <= 8.1; x += .1) g.lineTo(x, y + Math.sin(x / 8 * TAU * 2 + o) * a); g.stroke(); } }] },
+  bolt: { n: 'ברק', hue: 52, base: '#20204a', edge: '#ffe14d', glow: '#ffe14d', v: 3, P: [3, g => { g.fillStyle = '#ffe14d'; g.beginPath(); for (const [x, y] of [[.2, .1], [1.5, -.55], [1.3, -.08], [2.6, -.1], [1.3, .55], [1.5, .08]]) g.lineTo(x, y); g.fill(); }] },
+  arrows: { n: 'חצים', hue: 250, base: '#3a3566', edge: '#17142e', v: 4, P: [1.5, g => { g.strokeStyle = '#a99bff'; g.lineWidth = .26; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(1, -.55); g.lineTo(.4, 0); g.lineTo(1, .55); g.stroke(); }] },
+  waves: { n: 'גלים', hue: 205, base: '#1b7fc4', edge: '#0a3559', v: 1.5, P: [3, g => { for (const [y, c] of [[-.5, '#5cc0f0'], [0, '#e8f8ff'], [.5, '#5cc0f0']]) { g.strokeStyle = c; g.lineWidth = .17; g.beginPath(); for (let x = -.05; x <= 3.05; x += .05) g.lineTo(x, y + Math.sin(x / 3 * TAU * 2) * .16); g.stroke(); } }] },
+  pastel: { n: 'חד־קרן', hue: 300, base: '#ffc9e3', edge: '#8a6bb8', P: [6, g => { ['#ffc9e3', '#ffe3b8', '#fdf7b4', '#c4f2cd', '#bfe4ff', '#dccbff'].forEach((c, i) => { g.fillStyle = c; g.fillRect(i - .01, -1, 1.02, 2); }); }] },
+  mono: { n: 'דומינו', hue: 0, base: '#f4f4f0', edge: '#161616', L: [{ c: '#161616', w: .3, d: [0, 1.3, 0, 2.2], cap: 'round' }] },
+};
+const SKIN_KEYS = Object.keys(SKINS), FANCY = SKIN_KEYS.slice(1);
+const CLASSIC_ID = 5;   // the free skin number we report to the server; other players see it in our colour
+const mySkinHue = () => (SKINS[S.skin] || SKINS.classic).hueful ? TONES[S.tone][0] : SKINS[S.skin].hue;
+// The server only sends a skin number for rivals. Classic keeps its colour; the rest get one of our designs.
+const rivalSkin = i => (!S.rivalSkins || i === CLASSIC_ID ? SKINS.classic : SKINS[FANCY[i % FANCY.length]]);
+
+// Each skin is painted once onto a long looping strip (edge, base, pattern and highlight). A snake is then drawn as
+// overlapping slices of that strip, tail to head. The graphics card batches these, unlike long stroked paths.
+// ---- WebGL layer: background, food and snakes go to the graphics chip in a few large batches. Rings, names and bursts are
+// drawn there too, as small ready-made pictures. The 2D canvas above it is only used (and shown) for the edge of the world and head circles. Without WebGL2 everything falls back to the 2D canvas.
+const wcv = document.getElementById('world');
+const GL = (() => {
+  const gl = !/[?&]nogl/.test(location.search) && wcv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const MAX = 12000, F = 5, data = new Float32Array(MAX * 4 * F), G = { gl, lost: false };
+  let prog, uV, buf, texs, n = 0, cur = null, add = false;
+  function init() {
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+      in vec2 p; in vec2 t; in float a; uniform vec4 v; out vec2 u; out float o; void main() { u = t; o = a; gl_Position = vec4(p * v.xy + v.zw, 0., 1.); }`));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
+      precision mediump float; in highp vec2 u; in float o; uniform sampler2D s; out vec4 c; void main() { c = texture(s, u) * o; }`));
+    ['p', 't', 'a'].forEach((k, i) => gl.bindAttribLocation(prog, i, k)); gl.linkProgram(prog); gl.useProgram(prog); uV = gl.getUniformLocation(prog, 'v');
+    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.STREAM_DRAW);
+    [[0, 2, 0], [1, 2, 8], [2, 1, 16]].forEach(([i, c, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, c, gl.FLOAT, false, F * 4, o); });
+    const ix = new Uint16Array(MAX * 6); for (let i = 0; i < MAX; i++) ix.set([0, 1, 2, 2, 1, 3].map(v => v + i * 4), i * 6);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW);
+    gl.enable(gl.BLEND); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); texs = new Map(); n = 0; cur = null; add = false; if (G.reset) G.reset(); G.lost = false;
+  }
+  function texture(c) {
+    let t = texs.get(c);
+    if (!t) {
+      if (texs.size > 160) { for (const o of texs.values()) gl.deleteTexture(o); texs.clear(); }
+      texs.set(c, t = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, c.tile ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+    }
+    return t;
+  }
+  // Collect the whole frame, send it to the graphics card once, then draw it batch by batch: uploading per batch halved the frame rate.
+  const runs = []; G.reset = () => { runs.length = 0; };
+  G.flush = () => {
+    if (!n) { runs.length = 0; return; }
+    gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 4 * F), gl.STREAM_DRAW);
+    for (let i = 0; i < runs.length; i++) {
+      const b = runs[i], end = i + 1 < runs.length ? runs[i + 1].at : n; if (end === b.at) continue;
+      gl.bindTexture(gl.TEXTURE_2D, texture(b.c)); gl.blendFunc(gl.ONE, b.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawElements(gl.TRIANGLES, (end - b.at) * 6, gl.UNSIGNED_SHORT, b.at * 12);
+    }
+    n = 0; runs.length = 0;
+  };
+  G.use = (c, additive = false) => { if (c !== cur || additive !== add || !runs.length) { cur = c; add = additive; runs.push({ c, add, at: n }); } };
+  const put = (o, x, y, u, v, a) => { data[o] = x; data[o + 1] = y; data[o + 2] = u; data[o + 3] = v; data[o + 4] = a; };
+  G.quad = (x0, y0, u0, v0, x1, y1, u1, v1, x2, y2, u2, v2, x3, y3, u3, v3, a) => { if (n >= MAX) G.flush(); if (!runs.length) runs.push({ c: cur, add, at: 0 }); const o = n++ * 4 * F; put(o, x0, y0, u0, v0, a); put(o + F, x1, y1, u1, v1, a); put(o + F * 2, x2, y2, u2, v2, a); put(o + F * 3, x3, y3, u3, v3, a); };
+  G.rect = (x, y, w, h, a = 1, u0 = 0, v0 = 0, u1 = 1, v1 = 1) => G.quad(x, y, u0, v0, x + w, y, u1, v0, x, y + h, u0, v1, x + w, y + h, u1, v1, a);
+  G.view = M => { G.flush(); const W = wcv.width, H = wcv.height; gl.viewport(0, 0, W, H); gl.uniform4f(uV, 2 * M.k / W, -2 * M.k / H, 2 * M.x / W - 1, 1 - 2 * M.y / H); };
+  wcv.addEventListener('webglcontextlost', e => { e.preventDefault(); G.lost = true; }); wcv.addEventListener('webglcontextrestored', init);
+  init(); return G;
+})();
+const onGL = g => GL && g === ctx;
+const TR = 44, TLEN = 24, TW = TR * TLEN, TH = 104, texCache = new Map();
+const classicLook = (h, sat, l) => ({ base: `hsl(${h} ${sat}% ${l}%)`, edge: `hsl(${h} ${sat * .85}% ${l * .4}%)`, glow: `hsl(${h} 100% 65%)`, L: [{ c: `hsl(${h} ${Math.min(100, sat + 10)}% ${Math.min(90, l + 14)}%)`, w: 1, d: [.7, 1.1] }] });
+function skinArt(skin, tone) {
+  const k = skin.n + (skin.hueful ? tone.slice(0, 3) : '');
+  let a = texCache.get(k); if (a) return a;
+  if (texCache.size > 90) texCache.clear();
+  const c = skin.hueful ? classicLook(...tone) : skin, base = c.base || 'hsl(200 85% 62%)', M = 48;
+  const strip = mk(TW + M * 2, TH, g => {
+    g.translate(0, TH / 2);
+    const band = (col, w) => { g.fillStyle = col; g.fillRect(0, -w * TR, TW + M * 2, w * TR * 2); };
+    band(c.edge, 1.12);
+    if (skin.cyc) for (let x = 0; x < TW + M * 2; x += 4) { g.fillStyle = `hsl(${((x - M) / TW * 720 + 720) % 360} 85% 62%)`; g.fillRect(x, -TR, 4.5, TR * 2); } else band(base, 1);
+    for (const L of c.L || []) {
+      g.strokeStyle = L.c; g.lineWidth = TR * 2 * L.w; g.lineCap = L.cap || 'butt'; g.setLineDash([]);
+      if (L.d) { const per = L.d.reduce((x, y) => x + y, 0), f = TLEN / (Math.max(1, Math.round(TLEN / per)) * per); g.setLineDash(L.d.map(v => v * TR * f)); g.lineDashOffset = -(M + (L.o || 0) * TR * f); }
+      g.beginPath(); g.moveTo(L.d ? -TW : 0, 0); if (L.d) g.lineDashOffset -= TW; g.lineTo(TW + M * 2, 0); g.stroke();
+    }
+    if (c.P) { g.save(); g.beginPath(); g.rect(0, -TR, TW + M * 2, TR * 2); g.clip(); g.setLineDash([]); g.translate(M, 0); g.scale(TR, TR); const [every, paint] = c.P; for (let i = -1; i <= TLEN / every; i++) { g.save(); g.translate(i * every, 0); paint(g); g.restore(); } g.restore(); }   // a drawn pattern, repeated every so many body radii
+    const sh = g.createLinearGradient(0, -TR, 0, TR); sh.addColorStop(0, '#00000038'); sh.addColorStop(.3, '#ffffff10'); sh.addColorStop(.5, '#ffffff38'); sh.addColorStop(.7, '#ffffff10'); sh.addColorStop(1, '#00000038');
+    g.fillStyle = sh; g.fillRect(0, -TR, TW + M * 2, TR * 2);
+  });
+  const head = mk(112, 112, g => {
+    g.translate(56, 56); const disc = (x, y, r, f) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = f; g.fill(); };
+    disc(0, 0, TR * 1.12, c.edge); disc(0, 0, TR, base);
+    const sh = g.createRadialGradient(-4, 0, 4, 0, 0, TR); sh.addColorStop(0, '#ffffff30'); sh.addColorStop(.6, '#ffffff08'); sh.addColorStop(1, '#00000030'); disc(0, 0, TR, sh);
+    for (const d of [-1, 1]) disc(TR * .34, TR * .48 * d, TR * .37, '#fff');
+  });
+  const gl = c.glow || base, glow = mk(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, gl); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+    // the same strip without margins, so WebGL can repeat it endlessly
+  const loop = mk(TW, TH, g => g.drawImage(strip, -M, 0));
+  a = { strip, loop, head, glow, M, speed: Math.max(0, c.v || 0, ...(c.L || []).map(L => L.v || 0)) + (skin.cyc ? 3 : 0) };
+  texCache.set(k, a); return a;
+}
+const mk = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+const pupil = mk(24, 24, g => { g.beginPath(); g.arc(12, 12, 11, 0, TAU); g.fillStyle = '#10181c'; g.fill(); });
+const qx = new Float32Array(20000), qy = new Float32Array(20000), sx = new Float32Array(4000), sy = new Float32Array(4000);
+// M is the world-to-canvas transform { k, x, y }
+function drawSnake(g, s, skin, t, look, view, M) {
+  const p = s.pts, n = p.length >> 1, r = s.r, alpha = s.alpha ?? 1; if (n < 2) return;
+  if (view) {   // wholly out of view: skip before any of the work below
+    let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity; for (let i = 0; i < n * 2; i += 2) { const x = p[i], y = p[i + 1]; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d) d = y; }
+    const e = r * 2.5; if (b < view.x0 - e || a > view.x1 + e || d < view.y0 - e || c > view.y1 + e) return;
+  }
+  const art = skinArt(skin, s.tone || [Math.round((s.hue || 0) / 6) * 6 % 360, 78, 56]);
+  // round off corners between spine points, then take evenly spaced samples from the head
+  let m = 0; qx[0] = p[0]; qy[0] = p[1]; m = 1;
+  for (let i = 1; i < n - 1 && m < 19990; i++) {
+    const x1 = p[i * 2], y1 = p[i * 2 + 1], x0 = (p[i * 2 - 2] + x1) / 2, y0 = (p[i * 2 - 1] + y1) / 2, x2 = (x1 + p[i * 2 + 2]) / 2, y2 = (y1 + p[i * 2 + 3]) / 2;
+    const d = Math.abs(x2 - x0) + Math.abs(y2 - y0), k = d < r * .3 ? 1 : d < r * .8 ? 2 : 4;
+    for (let j = 0; j < k; j++) { const u = j / k, v = 1 - u; qx[m] = v * v * x0 + 2 * u * v * x1 + u * u * x2; qy[m] = v * v * y0 + 2 * u * v * y1 + u * u * y2; m++; }
+  }
+  qx[m] = p[n * 2 - 2]; qy[m] = p[n * 2 - 1]; m++;
+  let total = 0; for (let i = 1; i < m; i++) total += Math.hypot(qx[i] - qx[i - 1], qy[i] - qy[i - 1]);
+  const gap = Math.max(r * .34, 2.2 / M.k, total / 3900); let c = 1, acc = 0, next = gap; sx[0] = qx[0]; sy[0] = qy[0];
+  for (let i = 1; i < m; i++) {
+    const dx = qx[i] - qx[i - 1], dy = qy[i] - qy[i - 1], l = Math.hypot(dx, dy); if (!l) continue;
+    while (acc + l >= next && c < 3998) { const u = (next - acc) / l; sx[c] = qx[i - 1] + dx * u; sy[c] = qy[i - 1] + dy * u; c++; next += gap; }
+    acc += l;
+  }
+  sx[c] = qx[m - 1]; sy[c] = qy[m - 1]; c++;
+  const pad = r * 2.5, inView = i => !view || (sx[i] > view.x0 - pad && sx[i] < view.x1 + pad && sy[i] > view.y0 - pad && sy[i] < view.y1 + pad);
+  const co = Math.cos(s.ang), si = Math.sin(s.ang), taper = Math.min(total * .34, r * 16), shift = art.speed ? t * art.speed : 0;
+  if (onGL(g)) {
+    if (s.boost) { GL.use(art.glow, true); const al = .3 + .07 * Math.sin(t * 16); for (let i = 0; i < c; i += 3) if (inView(i)) GL.rect(sx[i] - r * 2.3, sy[i] - r * 2.3, r * 4.6, r * 4.6, al); }
+    GL.use(art.loop); const hw = r * TH / 2 / TR;
+    let lx, ly, rx, ry, lu, ok = false;
+    for (let i = c - 1; i >= 0; i--) {   // one continuous ribbon, tail to head, so coils overlap in the right order
+      const a = i > 0 ? i - 1 : 0, b = i < c - 1 ? i + 1 : i; let ux = sx[a] - sx[b], uy = sy[a] - sy[b]; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
+      const at = i === c - 1 ? total : i * gap, left = total - at, w = hw * (left < taper ? Math.sqrt(Math.max(.004, 1 - (1 - left / taper) ** 2)) : 1);
+      const ax = sx[i] - uy * w, ay = sy[i] + ux * w, bx = sx[i] + uy * w, by = sy[i] - ux * w, u = (at / r + shift) / TLEN, vis = inView(i);
+      if (i < c - 1 && (vis || ok)) GL.quad(lx, ly, lu, 0, rx, ry, lu, 1, ax, ay, u, 0, bx, by, u, 1, alpha);
+      lx = ax; ly = ay; rx = bx; ry = by; lu = u; ok = vis;
+    }
+    if (inView(0)) {
+      const f = r / TR, spr = (tex, x, y, h) => { GL.use(tex); const cx = p[0] + (co * x - si * y) * f, cy = p[1] + (si * x + co * y) * f, a = co * h * f, b = si * h * f; GL.quad(cx - a + b, cy - b - a, 0, 0, cx + a + b, cy + b - a, 1, 0, cx - a - b, cy - b + a, 0, 1, cx + a - b, cy + b + a, 1, 1, alpha); };
+      spr(art.head, 0, 0, 56);
+      const px = Math.cos(look - s.ang) * TR * .14, py = Math.sin(look - s.ang) * TR * .14; for (const d of [-1, 1]) spr(pupil, TR * .34 + px, TR * .48 * d + py, TR * .2);
+    }
+    return;
+  }
+  if (s.boost) {
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3 + .07 * Math.sin(t * 16); g.setTransform(M.k, 0, 0, M.k, M.x, M.y);
+    for (let i = 0; i < c; i += 3) if (inView(i)) g.drawImage(art.glow, sx[i] - r * 2.3, sy[i] - r * 2.3, r * 4.6, r * 4.6);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  }
+  // the slice is wider than the gap, so no cracks open on the outside of tight bends
+  const half = Math.min(gap * .95, r * .9), srcHalf = half / r * TR, fit = M.k * r / TR;
+  for (let i = c - 1; i >= 0; i--) {
+    if (!inView(i)) continue;
+    const a = i > 0 ? i - 1 : 0, b = i < c - 1 ? i + 1 : i; let ux = sx[a] - sx[b], uy = sy[a] - sy[b]; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
+    const at = i === c - 1 ? total : i * gap, left = total - at, w = left < taper ? .3 + .7 * Math.sqrt(Math.max(0, 1 - (1 - left / taper) ** 2)) : 1;
+    const src = art.M + ((at / r + shift) % TLEN + TLEN) % TLEN * TR;
+    g.setTransform(-ux * fit, -uy * fit, -uy * fit * w, ux * fit * w, sx[i] * M.k + M.x, sy[i] * M.k + M.y);
+    g.drawImage(art.strip, src - srcHalf, 0, srcHalf * 2, TH, -srcHalf, -TH / 2, srcHalf * 2, TH);
+  }
+  if (inView(0)) {
+    g.setTransform(co * fit, si * fit, -si * fit, co * fit, p[0] * M.k + M.x, p[1] * M.k + M.y); g.drawImage(art.head, -56, -56);
+    const lx = Math.cos(look - s.ang) * TR * .14, ly = Math.sin(look - s.ang) * TR * .14;
+    for (const d of [-1, 1]) g.drawImage(pupil, TR * .34 + lx - TR * .2, TR * .48 * d + ly - TR * .2, TR * .4, TR * .4);
+  }
+  g.setTransform(M.k, 0, 0, M.k, M.x, M.y);
+}
+
+// ================================================================ food and backgrounds — drawn once, then reused
+const ball = (g, x, y, q, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, q, 0, TAU); g.fill(); };
+const oval = (g, x, y, a, b, c, t = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, a, b, t, 0, TAU); g.fill(); };
+const line = (g, c, w, ...P) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.stroke(); };
+const leaf = (g, x, y, t) => oval(g, x, y, 6, 3, '#5fc45a', t);
+// fruit goes by colour: a red pellet is an apple, a purple one is grapes, and so on
+const FRUIT = [
+  [20, g => { ball(g, -5, 2, 11, '#f0413e'); ball(g, 5, 2, 11, '#f0413e'); ball(g, 0, 6, 11, '#f0413e'); line(g, '#8a5a3a', 3, [0, -6], [2, -14]); leaf(g, 8, -13, -.4); oval(g, -8, -2, 2.5, 4, '#ffffffa0', .5); }],
+  [42, g => { ball(g, 0, 1, 15, '#ff9a2e'); ball(g, 0, 1, 12, '#ffb655'); for (let i = 0; i < 8; i++) line(g, '#fff0d8', 2, [0, 1], [Math.cos(i * TAU / 8) * 11, 1 + Math.sin(i * TAU / 8) * 11]); }],
+  [75, g => { g.strokeStyle = '#ffd93d'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.arc(2, -10, 19, .55, 2.5); g.stroke(); ball(g, -14, 3, 3, '#7a5a2a'); ball(g, 19, 1, 3, '#7a5a2a'); }],
+  [165, g => { ball(g, 0, 6, 12, '#9bd84a'); oval(g, 0, -5, 7.5, 10, '#9bd84a'); line(g, '#8a5a3a', 3, [0, -13], [2, -19]); leaf(g, 8, -17, -.3); oval(g, -5, 3, 2.5, 5, '#ffffff90', .3); }],
+  [255, g => { ball(g, 0, 1, 14, '#4f7df0'); ball(g, 0, -3, 7, '#3458b8'); for (let i = 0; i < 5; i++) ball(g, Math.cos(i * TAU / 5) * 6, -3 + Math.sin(i * TAU / 5) * 6, 2.5, '#7fa3ff'); oval(g, -8, 6, 2.5, 4, '#ffffff80', -.5); }],
+  [305, g => { for (const [x, y] of [[-9, -5], [0, -6], [9, -5], [-5, 3], [5, 3], [0, 11]]) { ball(g, x, y, 6.5, '#9a55e0'); ball(g, x - 2, y - 2, 1.8, '#e3c8ff'); } line(g, '#6fbf5a', 3, [0, -11], [1, -18]); leaf(g, 7, -16, -.3); }],
+  [361, g => { line(g, '#6fbf5a', 2.5, [-8, 6], [3, -16], [9, 7]); leaf(g, 9, -15, -.2); ball(g, -8, 8, 8.5, '#ff3f7f'); ball(g, 9, 9, 8.5, '#ff3f7f'); ball(g, -11, 5, 2.4, '#ffd0e0'); ball(g, 6, 6, 2.4, '#ffd0e0'); }],
+];
+const FOODS = {
+  orb: { n: 'כדורי אור', p(g, h) { const r = g.createRadialGradient(0, 0, 0, 0, 0, 30); r.addColorStop(0, '#fff'); r.addColorStop(.22, `hsl(${h} 100% 78%)`); r.addColorStop(.4, `hsl(${h} 95% 58% / .7)`); r.addColorStop(1, `hsl(${h} 95% 50% / 0)`); g.fillStyle = r; g.fillRect(-32, -32, 64, 64); } },
+  candy: { n: 'סוכריות', p(g, h) { g.fillStyle = `hsl(${h} 85% 60%)`; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 9, 0); g.lineTo(d * 23, -9); g.lineTo(d * 23, 9); g.fill(); } g.beginPath(); g.arc(0, 0, 13, 0, TAU); g.fill(); g.strokeStyle = '#ffffffd0'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 7, .4, 3.6); g.stroke(); } },
+  gem: { n: 'יהלומים', p(g, h) { const P = [[0, -17], [15, -5], [0, 18], [-15, -5]]; const f = (a, l) => { g.beginPath(); a.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.fillStyle = `hsl(${h} 85% ${l}%)`; g.fill(); }; f([P[0], P[1], [0, -3]], 78); f([P[0], [0, -3], P[3]], 88); f([P[1], P[2], [0, -3]], 48); f([P[3], [0, -3], P[2]], 62); } },
+  star: { n: 'כוכבים', p(g, h) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? 8 : 18; g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = g.fillStyle = `hsl(${h} 95% 66%)`; g.stroke(); g.fill(); } },
+  bubble: { n: 'בועות', p(g, h) { g.beginPath(); g.arc(0, 0, 15, 0, TAU); g.fillStyle = `hsl(${h} 90% 70% / .3)`; g.fill(); g.strokeStyle = `hsl(${h} 95% 75%)`; g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(-5, -6, 3.5, 0, TAU); g.fillStyle = '#fff'; g.fill(); } },
+  glass: { n: 'גולות זכוכית', p(g, h) { const r = g.createRadialGradient(4, 7, 1, 0, 0, 17); r.addColorStop(0, `hsl(${h} 100% 80%)`); r.addColorStop(.55, `hsl(${h} 90% 58% / .75)`); r.addColorStop(1, `hsl(${h} 80% 40% / .85)`); ball(g, 0, 0, 16, r); g.strokeStyle = `hsl(${h} 100% 88% / .8)`; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 15.5, 0, TAU); g.stroke(); oval(g, -5, -8, 6.5, 3.6, '#fffffff0', -.5); oval(g, 6, 10, 4, 1.8, '#ffffffa0', -.6); } },
+  planet: { n: 'כוכבי לכת', p(g, h) { const ring = (a, b) => { g.strokeStyle = `hsl(${(h + 45) % 360} 85% 80%)`; g.lineWidth = 3; g.beginPath(); g.ellipse(0, 0, 23, 7, -.4, a, b); g.stroke(); }; ring(Math.PI, TAU); ball(g, 0, 0, 13, `hsl(${h} 75% 60%)`); g.save(); g.clip(); oval(g, 0, -4, 16, 2.5, `hsl(${h} 85% 76%)`, -.4); oval(g, 2, 6, 16, 2, `hsl(${h} 70% 46%)`, -.4); g.restore(); ring(0, Math.PI); } },
+  fruit: { n: 'פירות', p(g, h) { FRUIT.find(f => h < f[0])[1](g); } },
+  donut: { n: 'דונאטס', p(g, h) { const o = (q, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); }; o(11.5, 13, '#d99a55'); o(11.5, 9, `hsl(${h} 85% 70%)`); for (let i = 0; i < 9; i++) { const a = i * TAU / 9, q = i % 2 ? 9.5 : 13.5; line(g, ['#fff', '#fff27a', `hsl(${(h + 180) % 360} 90% 45%)`][i % 3], 2, [Math.cos(a) * q, Math.sin(a) * q], [Math.cos(a + .2) * q, Math.sin(a + .2) * q]); } } },
+  cone: { n: 'גלידות', p(g, h) { g.fillStyle = '#e0a45c'; g.beginPath(); g.moveTo(-10, 1); g.lineTo(10, 1); g.lineTo(0, 22); g.fill(); line(g, '#b87a38', 1.5, [-5, 3], [3, 15]); line(g, '#b87a38', 1.5, [5, 3], [-3, 15]); const c = `hsl(${h} 85% 74%)`; ball(g, 0, -6, 12, c); for (const x of [-8, 0, 8]) ball(g, x, 2, 4.5, c); ball(g, -4, -10, 3, '#ffffffc0'); ball(g, 3, -18, 4, '#f0413e'); } },
+  heart: { n: 'לבבות', p(g, h) { g.fillStyle = `hsl(${h} 90% 64%)`; g.beginPath(); g.moveTo(0, 17); g.bezierCurveTo(-28, -2, -14, -22, 0, -8); g.bezierCurveTo(14, -22, 28, -2, 0, 17); g.fill(); oval(g, -8, -6, 3, 5, '#ffffffb0', .6); } },
+  flower: { n: 'פרחים', p(g, h) { for (let i = 0; i < 6; i++) { const a = i * TAU / 6; oval(g, Math.cos(a) * 11, Math.sin(a) * 11, 8, 5.5, `hsl(${h} 85% ${i % 2 ? 70 : 76}%)`, a); } ball(g, 0, 0, 6.5, h > 30 && h < 75 ? '#a8622a' : '#ffd84d'); } },
+  mouse: { n: 'עכברים', p(g, h) { const c = `hsl(${h} 55% 72%)`, d = `hsl(${h} 45% 52%)`; g.strokeStyle = d; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.moveTo(13, 6); g.quadraticCurveTo(24, 8, 21, -6); g.stroke(); oval(g, 3, 3, 14, 10, c); ball(g, -10, 4, 8, c); for (const [x, y] of [[-12, -6], [-2, -7]]) { ball(g, x, y, 6, c); ball(g, x, y, 3.4, '#ffb3c4'); } ball(g, -13, 3, 1.9, '#1d1a26'); ball(g, -6, 3, 1.9, '#1d1a26'); ball(g, -17, 7, 2.2, '#ff7d9a'); } },
+  shroom: { n: 'פטריות', p(g, h) { g.fillStyle = '#f7ecd8'; g.beginPath(); g.roundRect(-6, -2, 12, 19, 5); g.fill(); g.fillStyle = `hsl(${h} 80% 58%)`; g.beginPath(); g.ellipse(0, 1, 18, 17, 0, Math.PI, TAU); g.quadraticCurveTo(0, 7, -18, 1); g.fill(); for (const [x, y, q] of [[-9, -4, 3], [1, -10, 3.8], [10, -3, 2.8]]) ball(g, x, y, q, '#fff'); } },
+  dot: { n: 'נקודות', p(g, h) { g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fillStyle = `hsl(${h} 90% 64%)`; g.fill(); } },
+};
+const FOOD_COLORS = { original: 'מקוריים', warm: 'חמים', cool: 'קרירים', pink: 'ורודים', green: 'ירוקים', gold: 'זהובים' };
+const tintHue = h => ({ warm: (h % 60 + 360) % 60, cool: 165 + h % 80, pink: 310 + h % 40, green: 95 + h % 50, gold: 42 }[S.foodColor] ?? h);
+const foodCache = new Map();
+function foodSprite(h, style = S.food) {
+  h = Math.round(tintHue(h) / 15) * 15 % 360;
+  const k = style + h; let c = foodCache.get(k);
+  if (!c) foodCache.set(k, c = mk(64, 64, g => { g.translate(32, 32); (FOODS[style] || FOODS.orb).p(g, h); }));
+  return c;
+}
+// all food colours side by side, so WebGL can draw every pellet in one go
+let atlas = null, atlasKey = '';
+function foodAtlas() {
+  const k = S.food + S.foodColor;
+  if (k !== atlasKey) { atlasKey = k; atlas = mk(24 * 64, 64, g => { for (let i = 0; i < 24; i++) g.drawImage(foodSprite(i * 15), i * 64, 0); }); }
+  return atlas;
+}
+function pellet(hue, x, y, r, al = 1) {
+  if (tally) tally.push([x, y, r, al]);
+  if (GL) { const i = Math.round(hue / 15) % 24; GL.rect(x - r, y - r, r * 2, r * 2, al, i / 24, 0, (i + 1) / 24, 1); }
+  else { ctx.globalAlpha = al; ctx.drawImage(foodSprite(hue), x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
+}
+let tally = null;   // for measuring in the console
+const rnd = seed => () => { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 0x6D2B79F5 | 0; return ((seed ^ seed >>> 13) >>> 0) / 4294967296; };
+function specks(g, w, h, n, seed, col, a, b) { const r = rnd(seed); for (let i = 0; i < n; i++) { g.globalAlpha = .25 + r() * .75; g.fillStyle = col; const s = a + r() * (b - a); g.beginPath(); g.arc(8 + r() * (w - 16), 8 + r() * (h - 16), s, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+// draws a shape nine times, so whatever sticks out of a tile comes back in on the other side
+const wrap = (g, w, h, f) => { for (const x of [-w, 0, w]) for (const y of [-h, 0, h]) { g.save(); g.translate(x, y); f(); g.restore(); } };
+const fill = (g, w, h, c) => { g.fillStyle = c; g.fillRect(0, 0, w, h); };
+const blobs = (g, w, h, L) => wrap(g, w, h, () => { for (const [x, y, q, c] of L) { const r = g.createRadialGradient(x, y, 0, x, y, q); r.addColorStop(0, c); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(x - q, y - q, q * 2, q * 2); } });
+const BGS = {
+  nebula: { n: 'ערפילית', w: 2048, h: 2048, p(g, w, h) { fill(g, w, h, '#100e1e'); blobs(g, w, h, [[560, 620, 940, '#2c235270'], [1540, 1480, 980, '#1f264e68']]); specks(g, w, h, 300, 9, '#a9aed6', .5, 1.4); } },   // kept quiet on purpose: food and snakes bring the colour
+  dusk: { n: 'ערב', w: 512, h: 512, p(g, w, h) { fill(g, w, h, '#1b1829'); blobs(g, w, h, [[130, 140, 210, '#33284f90'], [390, 370, 220, '#2b244a90']]); g.strokeStyle = '#4a406e60'; g.lineWidth = 2.5; for (let y = 32; y < 512; y += 64) { g.beginPath(); for (let x = -16; x <= 528; x += 8) g.lineTo(x, y + Math.sin(x / 512 * TAU * 2 + y / 64 * 1.9) * 13); g.stroke(); } specks(g, w, h, 26, 4, '#8f80c0', 1, 2.2); } },
+  reef: { n: 'שונית', w: 512, h: 512, p(g) { g.fillStyle = '#0a2a35'; g.fillRect(0, 0, 512, 512); g.strokeStyle = '#1b4a56'; g.lineWidth = 3; for (let y = 32; y < 512; y += 64) { g.beginPath(); for (let x = -16; x <= 528; x += 8) g.lineTo(x, y + Math.sin(x / 512 * TAU * 2 + y / 64 * 1.9) * 13); g.stroke(); } specks(g, 512, 512, 26, 4, '#4f8f97', 1, 2.4); } },
+  hex: { n: 'משושים', w: 312, h: 180 * 1.0, p(g, w, h) { g.fillStyle = '#0c141b'; g.fillRect(0, 0, w, h); const s = 30, dx = w / 6; for (let r = -1; r < 6; r++) for (let c = -1; c < 8; c++) { const x = c * dx + (r & 1 ? dx / 2 : 0), y = r * s * 1.5; g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; g.lineTo(x + Math.cos(a) * s * .92, y + Math.sin(a) * s * .92); } g.closePath(); g.fillStyle = '#17232d'; g.fill(); } } },
+  stars: { n: 'שמי לילה', w: 512, h: 512, p(g) { g.fillStyle = '#080b1d'; g.fillRect(0, 0, 512, 512); specks(g, 512, 512, 90, 9, '#c7d4ff', .5, 1.3); specks(g, 512, 512, 8, 21, '#ffe9b8', 1.5, 2.2); } },
+  graph: { n: 'שרטוט', w: 240, h: 240, p(g) { g.fillStyle = '#123a63'; g.fillRect(0, 0, 240, 240); g.fillStyle = '#ffffff14'; for (let i = 0; i < 240; i += 40) { g.fillRect(i, 0, 1.5, 240); g.fillRect(0, i, 240, 1.5); } g.fillStyle = '#ffffff24'; g.fillRect(0, 0, 3, 240); g.fillRect(0, 0, 240, 3); } },
+  plum: { n: 'שזיף', w: 120, h: 120, p(g) { g.fillStyle = '#291a30'; g.fillRect(0, 0, 120, 120); g.fillStyle = '#472e50'; for (const [x, y] of [[30, 30], [90, 90]]) { g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); } } },
+  topo: { n: 'קווי גובה', w: 640, h: 640, p(g, w, h) { fill(g, w, h, '#15222a'); g.strokeStyle = '#36515c'; g.lineWidth = 1.8; wrap(g, w, h, () => { for (const [x, y, n, o] of [[160, 170, 6, 0], [480, 440, 7, 2], [470, 90, 3, 4], [130, 500, 4, 1]]) for (let i = 1; i <= n; i++) { g.beginPath(); for (let a = 0; a <= TAU + .01; a += .1) { const q = i * 21 * (1 + .16 * Math.sin(a * 3 + o) + .1 * Math.sin(a * 2 + o * 2)); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.stroke(); } }); } },
+  leaves: { n: 'ג׳ונגל', w: 480, h: 480, p(g, w, h) { fill(g, w, h, '#0f2219'); const f = rnd(31), L = Array.from({ length: 26 }, () => [f() * w, f() * h, f() * TAU, 34 + f() * 34, f()]); for (const [x, y, a, q, c] of L) wrap(g, w, h, () => { g.translate(x, y); g.rotate(a); g.fillStyle = c < .5 ? '#1a3a29' : '#214631'; g.beginPath(); g.moveTo(-q, 0); g.quadraticCurveTo(0, -q * .7, q, 0); g.quadraticCurveTo(0, q * .7, -q, 0); g.fill(); g.strokeStyle = '#0f2219'; g.lineWidth = 2; g.beginPath(); g.moveTo(-q, 0); g.lineTo(q * .8, 0); g.stroke(); }); } },
+  dunes: { n: 'מדבר בלילה', w: 512, h: 384, p(g, w, h) { fill(g, w, h, '#2b2018'); for (let i = 0; i < 8; i++) { g.strokeStyle = i % 2 ? '#46352680' : '#5a432d70'; g.lineWidth = i % 2 ? 5 : 2.5; g.beginPath(); for (let x = -8; x <= w + 8; x += 8) g.lineTo(x, 24 + i * 48 + Math.sin(x / w * TAU + i * 1.3) * 13 + Math.sin(x / w * TAU * 3 + i) * 4); g.stroke(); } } },
+  ice: { n: 'קרח', w: 480, h: 480, p(g, w, h) { fill(g, w, h, '#122a3d'); blobs(g, w, h, [[120, 110, 190, '#2b5a7a70'], [350, 340, 200, '#23506e70']]); const f = rnd(12); g.lineWidth = 1.8; g.strokeStyle = '#6fa9c870'; const L = Array.from({ length: 9 }, () => { let x = f() * w, y = f() * h, a = f() * TAU; const P = [[x, y]]; for (let i = 0; i < 5; i++) { a += (f() - .5) * 1.5; x += Math.cos(a) * 42; y += Math.sin(a) * 42; P.push([x, y]); } return P; }); wrap(g, w, h, () => { for (const P of L) { g.beginPath(); for (const [x, y] of P) g.lineTo(x, y); g.stroke(); } }); } },
+  magma: { n: 'מגמה', w: 480, h: 480, p(g, w, h) { fill(g, w, h, '#1c1113'); const f = rnd(44), L = Array.from({ length: 34 }, () => [f() * w, f() * h]); g.lineJoin = 'round'; for (const [c, q] of [['#6b1f12', 58], ['#1c1113', 50]]) for (const [x, y] of L) wrap(g, w, h, () => { g.beginPath(); for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + x; g.lineTo(x + Math.cos(a) * q * (.8 + (k * 37 + x) % 10 / 40), y + Math.sin(a) * q * (.8 + (k * 53 + y) % 10 / 40)); } g.closePath(); g.fillStyle = c; g.fill(); }); specks(g, w, h, 30, 6, '#ff7a3a', .8, 1.8); } },
+  tiles: { n: 'אריחים', w: 160, h: 160, p(g, w, h) { fill(g, w, h, '#181c2a'); g.strokeStyle = '#343d5c'; g.lineWidth = 3; for (const [x, y] of [[0, 0], [160, 0], [0, 160], [160, 160], [80, 80]]) for (const q of [24, 44, 64]) { g.beginPath(); g.arc(x, y, q, 0, TAU); g.stroke(); } } },
+  plain: { n: 'חלק (הכי מהיר)', w: 8, h: 8, p(g) { g.fillStyle = '#10181d'; g.fillRect(0, 0, 8, 8); } },
+};
+const bgCache = new Map();
+// Your own picture: shrunk and kept only in this browser. It is mirrored sideways and downwards, so it repeats without seams, and dimmed so snakes and food stand out.
+let ownPic = null;
+const own = { p(g, w, h) { for (const x of [0, 1]) for (const y of [0, 1]) { g.save(); g.translate(x * w, y * h); g.scale(x ? -1 : 1, y ? -1 : 1); g.drawImage(ownPic, 0, 0, w / 2, h / 2); g.restore(); } g.fillStyle = '#0e0c188c'; g.fillRect(0, 0, w, h); } };
+function useOwn(url, then) { const i = new Image(); i.onload = () => { ownPic = i; own.w = i.width * 2; own.h = i.height * 2; bgCache.delete('own'); bgKey = ''; then && then(); }; i.onerror = () => then && then(true); i.src = url; }
+function pickOwn() {
+  const f = el('input', { type: 'file', accept: 'image/*' });
+  f.onchange = () => {
+    if (!f.files[0]) return; const src = URL.createObjectURL(f.files[0]), i = new Image(), bad = () => toast(say('לא הצלחתי לפתוח את התמונה הזו', "That picture couldn't be opened"));
+    i.onerror = bad;
+    i.onload = () => {
+      const k = Math.min(1, 1400 / Math.max(i.width, i.height)), url = mk(Math.max(1, Math.round(i.width * k)), Math.max(1, Math.round(i.height * k)), (g, w, h) => g.drawImage(i, 0, 0, w, h)).toDataURL('image/jpeg', .82); URL.revokeObjectURL(src);
+      store.set('ss_bg', url); useOwn(url, err => { if (err) return bad(); S.bg = 'own'; save(); renderTab(); if (store.get('ss_bg') !== url) toast(say('התמונה תוצג עד לסגירת הדף. אין מקום לשמור אותה בדפדפן', 'Shown until you close the page. There was no room to save it'), 5000); });
+    };
+    i.src = src;
+  };
+  f.click();
+}
+const bgTile = k => { if (k === 'own' && ownPic) { if (!bgCache.has(k)) bgCache.set(k, Object.assign(mk(own.w, own.h, own.p), { tile: true, big: Math.max(1, 4600 / own.w) })); return bgCache.get(k); } k = BGS[k] ? k : 'nebula'; if (!bgCache.has(k)) bgCache.set(k, Object.assign(mk(BGS[k].w, BGS[k].h, BGS[k].p), { tile: true })); return bgCache.get(k); };
+
+// ================================================================ canvas
+const cv = $('game'), ctx = cv.getContext('2d'), mini = $('mini'), mctx = mini.getContext('2d');
+let W = 0, H = 0, DPR = 1, bgPat = null, bgKey = '';
+const Q = { caps: [2, 1.5, 1.2, 1], dirty: false, fails: 0, i: 0, t: 0, frames: 0, work: 0, fps: 60, ms: 0, trial: 0, block: 0 };
+function resize() { DPR = Math.min(devicePixelRatio || 1, { sharp: 2, fast: 1 }[S.res] || Q.caps[Q.i]); W = innerWidth; H = innerHeight; cv.width = wcv.width = Math.round(W * DPR); cv.height = wcv.height = Math.round(H * DPR); }
+addEventListener('resize', () => { Q.dirty = true; }); resize();
+// Lower the resolution only when that really helps: if the frame rate does not improve, go back and stop trying for a while.
+function perf(now, work) {
+  Q.frames++; Q.work += work;
+  const dt = now - Q.t;
+  if (dt < 1000) return;
+  if (dt < 1600) {
+    const was = Q.fps; Q.fps = Q.frames * 1000 / dt; Q.ms = Q.work / Q.frames;
+    if (Q.trial) { if (Q.fps < Q.trial * 1.12) { Q.i--; Q.fails++; Q.dirty = true; } Q.trial = 0; }
+    else if (game.on && S.res === 'auto' && !Q.fails && Q.fps < 48 && was < 48 && Q.i < 3 && Q.caps[Q.i + 1] < (devicePixelRatio || 1)) { Q.trial = Q.fps; Q.i++; Q.dirty = true; }
+    if (S.fps && game.on) $('net').textContent = `${Math.round(Q.fps)} fps · ${game.rtt} ms`; else $('net').textContent = '';
+  }
+  Q.t = now; Q.frames = 0; Q.work = 0;
+}
+
+// ================================================================ game state and connection
+const SERVER = 'wss://gameslither.io';
+const TICK = 1000 / 30, SPEED = 190, BOOST = 400;
+const game = { on: false, alive: false, id: 0, wr: 6000, vr: 1037, mass: 0, code: '', rtt: 100, offset: null, off: null, lag: 100, len: new Map(), snaps: [], foods: new Map(), eats: [], bursts: [], marks: [], kills: 0, follow: 0, pals: new Map(), info: new Map(), err: new Map(), calm: new Map(), ghosts: new Map(), came: new Map(), dead: new Set(), lb: null, vx: 0, vy: 0 };
+let ws = null, gws = null, lobby = null, rtts = [], ackTs = 0, lastAt = 0, retry = 1500;
+let aim = 0, boost = false, sentAim = null, sentBoost = false, hist = [];
+const tx = (s, o) => { if (s && s.readyState === 1) s.send(JSON.stringify(o)); };
+const send = o => tx(ws, o), sendGame = o => tx(gws || ws, o);
+
+function connect() {
+  $('conn').textContent = tr('מתחברים…');
+  ws = new WebSocket(SERVER); ws.binaryType = 'arraybuffer';
+  const s = ws; setTimeout(() => { if (s.readyState === 0) s.close(); }, 15000);   // never opened: give up and try again later
+  ws.onopen = () => { retry = 1500; send({ t: 'hello', token: store.get('ss_token'), lang: 'en' }); send({ t: 'ping', c: Date.now() }); $('conn').textContent = say('מחוברים לשרת', 'Connected'); $('play').disabled = false; };
+  ws.onmessage = onMsg;
+  ws.onclose = () => { ws = null; $('play').disabled = true; if (!gws) leaveGame(); $('conn').textContent = say('החיבור נותק. מנסים שוב…', 'Connection lost. Trying again…'); setTimeout(connect, retry); retry = Math.min(60000, retry * 2); };
+}
+function onMsg(e) {
+  if (typeof e.data !== 'string') { if (game.on) onState(e.data); return; }
+  let m; try { m = JSON.parse(e.data); } catch { return; }
+  handle(m);
+}
+function openGame(url, tk) {   // the main server can hand a match over to a regional server
+  if (gws) { gws.onclose = null; gws.close(); }
+  const s = gws = new WebSocket(url.replace(/^http/, 'ws')); s.binaryType = 'arraybuffer';
+  s.onopen = () => { rtts = []; tx(s, { t: 'ping', c: Date.now() }); tx(s, { t: 'joinFree', tk }); };
+  s.onmessage = onMsg; s.onclose = () => { if (gws === s) { gws = null; leaveGame(); } };
+}
+function join(extra = {}) {
+  S.name = $('name').value.trim().slice(0, 16); save();
+  const reg = lobby && lobby.regions && lobby.regions[0];
+  send({ t: 'joinFree', region: reg ? reg.id : 'us', name: S.name || tr('אורח'), skin: CLASSIC_ID, hue: Math.round(mySkinHue()), ...extra });
+}
+let coins = null;
+const setCoins = n => { coins = n; if ($('coins')) $('coins').textContent = n.toLocaleString(); };
+function handle(m) {
+  switch (m.t) {
+    case 'pong': rtts.push(Date.now() - m.c); if (rtts.length > 5) rtts.shift(); game.rtt = [...rtts].sort((a, b) => a - b)[rtts.length >> 1]; break;
+    case 'acct':
+      if (m.token) store.set('ss_token', m.token);
+      setCoins(m.coins);
+      if (linking) { linking = false; toast(say('החשבון חובר', 'Account linked')); renderTab(); }
+      break;
+    case 'shop': setCoins(m.coins); break;
+    case 'mdone': setCoins(m.coins); break;
+    case 'recovery': showCode(m.code); break;
+    case 'lobby': lobby = m; if (!game.on) $('conn').textContent = inRooms(); break;
+    case 'ticket': openGame(m.url, m.tk); break;
+    case 'err': linking = false; toast(say(`הודעה מהשרת: ${iso(m.msg)}`, `Server: ${m.msg}`), 5000); break;
+    case 'init':
+      dissolve(true); fadeOut($('death')); if (!game.on) easeIn($('hud')); $('glow').classList.remove('on'); cam.z = S.zoom * .75;   // dive in
+      startBest = { ...best };
+      game.marks = game.marks.filter(k => k.death && m.code === game.code);   // back in the same room: keep pointing at where I died
+      Object.assign(game, { on: true, alive: true, id: m.id, wr: m.wr, code: m.code || '', offset: null, off: null, snaps: [], eats: [], bursts: [], mass: 0, lb: null, kills: 0, follow: 0, pile: null, life: (game.life || 0) + 1 }); game.pals.clear();
+      game.foods.clear(); game.info.clear(); game.err.clear(); game.calm.clear(); game.len.clear(); game.ghosts.clear(); game.came.clear(); game.dead.clear(); hist = []; sentAim = null;
+      $('feed').textContent = ''; $('lb').textContent = ''; $('invite').textContent = say(`קוד חדר: ${iso(game.code)} · הזמנת חבר`, `Room ${game.code} · Invite a friend`); $('invite').hidden = !game.code;
+      $('death').hidden = true; $('hud').hidden = false; $('boostBtn').hidden = !matchMedia('(pointer:coarse)').matches; $('keys').hidden = !S.keys; showPanel(false); sfx.start();
+      document.activeElement && document.activeElement.blur();
+      break;
+    case 'lb': game.lb = m; renderLb(); break;
+    case 'kf':
+      if (!game.on) break;
+      game.dead.add(m.vid); game.ghosts.delete(m.vid);
+      game.bursts.push({ x: m.x, y: m.y, hue: m.hue, big: m.big, t: performance.now() });
+      if (m.kid && m.kid === game.id && m.vid !== game.id) { game.kills++; record(); notice(say(`חיסלת את ${iso(m.v)}`, `You took out ${iso(m.v)}`)); game.marks = [...game.marks, { x: m.x, y: m.y, t: performance.now() }].slice(-5); }
+      else if (m.big && game.alive && m.vid !== game.id && Math.hypot(m.x - game.vx, m.y - game.vy) < 2000) game.marks = [...game.marks.filter(k => !k.near), { x: m.x, y: m.y, t: performance.now(), near: true }];   // someone else's big kill: only the latest
+      if (m.k) { const row = el('div', { textContent: say(`${iso(m.k)} חיסל את ${iso(m.v)}`, `${iso(m.k)} took out ${iso(m.v)}`) }); if (m.kid === game.id) { row.style.color = 'var(--sun)'; sfx.kill(); } $('feed').prepend(row); while ($('feed').children.length > 4) $('feed').lastChild.remove(); setTimeout(() => row.remove(), 5000); }
+      break;
+    case 'dead': {
+      game.alive = false; boost = false; sfx.die();
+      game.marks = [{ x: game.vx, y: game.vy, t: performance.now(), death: true }];
+      if (m.coins !== undefined) setCoins(m.coins);
+      $('deathTitle').textContent = m.by ? say(`${iso(m.by)} חיסל אותך`, `${iso(m.by)} took you out`) : say('התנגשת', 'You crashed');
+      const time = `${Math.floor(m.time / 60)}:${String(m.time % 60).padStart(2, '0')}`;
+      $('stats').replaceChildren(...[[say('אורך שיא', 'Peak length'), m.peak], [say('חיסולים', 'Kills'), m.kills], [say('זמן הישרדות', 'Time survived'), time]].map(([k, v]) => el('div', {}, el('b', { textContent: v }), el('span', { textContent: k }))));
+      const fresh = record(m.peak, m.kills);
+      $('newBest').className = fresh ? 'on' : ''; $('newBest').textContent = fresh ? say(`שיא אישי חדש! ${bestText()}`, `New personal best! ${bestText()}`) : say(`השיא שלך: ${bestText()}`, `Your best: ${bestText()}`);
+      setTimeout(() => { if (!game.alive && game.on) { $('death').hidden = false; $('again').focus(); } }, 900);
+    }
+  }
+}
+const inRooms = () => { const n = lobby.free.reduce((s, r) => s + r[1], 0); return say(`${n} נחשים בחדרים הציבוריים`, `${n} snakes in public rooms`); };
+const bestText = () => say(`אורך ${best.len.toLocaleString()}`, `length ${best.len.toLocaleString()}`) + (best.kills ? ` · ${best.kills === 1 ? say('חיסול אחד', '1 kill') : best.kills + say(' חיסולים', ' kills')}` : '');
+let startBest = null;   // the record as it was when this life began, so the death card can tell whether it was beaten
+function record(len = game.mass, kills = game.kills) {
+  if (!startBest) startBest = { ...best };
+  if (len > best.len || kills > best.kills) { best.len = Math.max(best.len, len || 0); best.kills = Math.max(best.kills, kills || 0); store.set('ss_best', JSON.stringify(best)); }
+  return best.len > startBest.len || best.kills > startBest.kills;
+}
+function showBest() { $('best').hidden = !best.len; $('best').textContent = say(`השיא שלך: ${bestText()}`, `Your best: ${bestText()}`); }
+const MEDAL = ['#ff9d5c', '#c9d6de', '#c98bff'];   // places 1-3 on the map; kept apart from the gold, turquoise and white marks
+const markCol = k => k.col || (k.death ? '#ffffff' : k.near ? '#4fe3d2' : '#ffc857'), markLife = k => (k.death ? 60000 : k.near ? 15000 : 25000);
+function leaveGame() {
+  const was = game.on, side = was && !$('panel').hidden; $('glow').classList.remove('on');
+  if (was) { dissolve(false); fadeOut($('hud')); fadeOut($('death')); if (side) fadeOut($('liveBox')); }
+  game.marks = []; game.on = game.alive = false; $('hud').hidden = true; $('death').hidden = true; if (gws) { const s = gws; gws = null; s.onclose = null; s.close(); }
+  if (side) go(true, () => showPanel(true)); else { showPanel(true); if (was) easeIn($('panel'), 'scale(.94)'); }   // from the side menu everything glides to the middle, as it does outside a match
+  if (was) easeIn($('corner'));
+}
+
+const utf = new TextDecoder();
+function onState(buf) {
+  const v = new DataView(buf), now = clock(); let o = 1;
+  const ts = v.getFloat64(o, true); o += 8;
+  game.vx = v.getInt16(o, true); game.vy = v.getInt16(o + 2, true); game.vr = v.getUint16(o + 4, true) || 1037; game.wr = v.getUint16(o + 6, true) || game.wr;
+  const mass = v.getInt32(o + 8, true); o += 12; if (mass >= 0) game.mass = mass;
+  const prev = game.snaps[game.snaps.length - 1], snakes = new Map();
+  let k = v.getUint16(o, true); o += 2;
+  for (; k > 0; k--) {
+    const id = v.getUint32(o, true), fl = v.getUint8(o + 4), r = v.getUint16(o + 5, true) / 10, ang = v.getInt16(o + 7, true) / 10000; o += 9;
+    if (fl & 2) { const len = v.getUint8(o + 3); game.info.set(id, { skin: v.getUint8(o), hue: v.getUint16(o + 1, true), name: utf.decode(new Uint8Array(buf, o + 4, len)) }); o += 4 + len; }
+    const n = v.getUint16(o, true), pts = new Float32Array(n * 2); o += 2;
+    let x = v.getInt16(o, true), y = v.getInt16(o + 2, true); o += 4; pts[0] = x; pts[1] = y;
+    for (let j = 1; j < n; j++) {
+      if (fl & 4) { x = v.getInt16(o, true); y = v.getInt16(o + 2, true); o += 4; } else { x += v.getInt8(o); y += v.getInt8(o + 1); o += 2; }
+      pts[j * 2] = x; pts[j * 2 + 1] = y;
+    }
+    const i = game.info.get(id) || { name: '', skin: CLASSIC_ID, hue: 200 }, P = game.snaps[Math.max(0, game.snaps.length - 3)], p = P && P.snakes.get(id), dt = P ? ts - P.ts : 0;   // turn rate over ~100 ms: one packet is too jumpy
+    snakes.set(id, { id, r, ang, pts, boost: fl & 1, step: fl >> 3, name: i.name, skin: i.skin, hue: i.hue, turn: p && dt > 0 ? adiff(p.ang, ang) / dt : 0, len: pathLen(pts), mass: id === game.id ? game.mass : 0 });
+  }
+  k = v.getUint16(o, true); o += 2;
+  for (; k > 0; k--) { game.foods.set(v.getUint32(o, true), { x: v.getInt16(o + 4, true), y: v.getInt16(o + 6, true), v: v.getUint8(o + 8), hue: v.getUint16(o + 9, true), ate: 0, born: performance.now(), swap: swap(Math.imul(v.getUint32(o, true), 2654435761) >>> 12) }); o += 11; }
+  k = v.getUint16(o, true); o += 2;
+  for (; k > 0; k--) {
+    const id = v.getUint32(o, true), by = v.getUint32(o + 4, true), f = game.foods.get(id); o += 8;
+    if (!f) continue;
+    game.foods.delete(id);
+    if (by && !f.ate) { game.eats.push({ ...f, by, t: performance.now() }); if (by === game.id) sfx.eat(); }
+  }
+  if (S.filler) foodReach();
+  // clock: the quickest packet seen gives the best estimate of server time; drift back slowly
+  const d = now - ts;
+  if (game.offset === null || d < game.offset) game.offset = d; else game.offset += (d - game.offset) * .02;
+  if (game.off === null) { game.off = game.offset; game.lag = game.rtt; }
+  const snap = { ts, snakes };
+  carryError(prev, snap, now);
+  if (prev) for (const [id, s] of prev.snakes) if (!snakes.has(id) && id !== game.id && !game.dead.has(id)) keepFar(prev, s, now);
+  for (const g of game.ghosts.values()) if (snakes.has(g.id) && !g.back) { g.back = now; game.came.set(g.id, now); }
+  game.snaps.push(snap); if (game.snaps.length > 16) game.snaps.shift();
+  lastAt = now;
+  if (slip.log) slip.log.push({ ts, now, snakes });
+}
+
+// ================================================================ prediction
+// Packets describe the past. My snake is run forward with the steering already sent; rivals are run forward with their
+// last heading, speed and turn rate, to the same moment. So what is drawn is close to what the server will judge.
+// The clock offset and ping estimates move in small jumps; easing them keeps those jumps out of everyone's motion.
+function easeClock(dt) {
+  if (game.off === null) return;
+  const f = 1 - Math.exp(-dt / 500);
+  game.off = Math.abs(game.offset - game.off) > 120 ? game.offset : game.off + (game.offset - game.off) * f;
+  game.lag += (game.rtt - game.lag) * f;
+  const L = game.snaps, low = new Map();   // the server sends whole spine points, so lengths flicker: ease towards the recent minimum
+  for (const n of L.slice(-10)) for (const s of n.snakes.values()) low.set(s.id, Math.min(low.get(s.id) ?? Infinity, s.len));
+  for (const [id, l] of low) { const c = game.len.get(id); game.len.set(id, c === undefined ? l : c + (l - c) * (1 - Math.exp(-dt / 350))); }
+  for (const id of game.len.keys()) if (!low.has(id)) game.len.delete(id);
+}
+function pathLen(p) { let l = 0; for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return l; }
+function trim(p, max) {   // cut the tail at an exact length
+  let l = 0;
+  for (let i = 2; i < p.length; i += 2) {
+    const dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], d = Math.hypot(dx, dy);
+    if (l + d >= max && d > 0) { const u = (max - l) / d, q = p.slice(0, i + 2); q[i] = p[i - 2] + dx * u; q[i + 1] = p[i - 1] + dy * u; return q; }
+    l += d;
+  }
+  return p;
+}
+const lenOf = s => game.len.get(s.id) || s.len;
+// How far ahead of the last packet to draw: my snake a full round trip, rivals only part of it. Guessing a rival's whole
+// round trip twitches when they swerve; guessing none of it shows them well behind where the server will judge them.
+const LEAD = { smooth: .5, live: 1 }, leadOf = id => (id === game.id ? 1 : slip.lead ?? (LEAD[S.view] ?? .5) * (S.view === 'live' ? 1 : (game.calm.get(id) ?? [0, 1])[1]));
+// Snakes that keep swerving (mostly tiny ones) can't be guessed ahead: the more often the steering flips, the less we guess.
+function judge(old, s) {
+  const c = game.calm.get(s.id) || [0, 1]; s.d = adiff(old.ang, s.ang); c[0] += (Math.abs(s.d - (old.d ?? s.d)) - c[0]) * .09;
+  c[1] += clamp(clamp(1 - (c[0] - .012) / .03, 0, 1) - c[1], -.1, .04); game.calm.set(s.id, c);
+}
+const spanOf = (snap, now, id, lead = leadOf(id)) => clamp(now - game.off - snap.ts + game.lag * lead, 0, 500);
+const inputAt = t => { for (let i = hist.length - 1; i >= 0; i--) if (hist[i].t <= t) return hist[i]; return hist[0] || { a: aim, b: boost }; };
+function advance(s, span, mine, now) {
+  const maxTurn = 5.2 / (1 + (s.r - 9) / 25) / 1000, head = [], can = s.boost || s.mass > 15;   // boosting starts at length 15 and lasts to about 14: near that line, wait for the server to say so
+  let x = s.pts[0], y = s.pts[1], a = s.ang, gone = 0;
+  for (let done = 0; done < span; done += TICK) {
+    const dt = Math.min(TICK, span - done); let fast = s.boost;
+    if (mine) { const i = inputAt(now - span + done + TICK); a += clamp(adiff(a, i.a), -maxTurn * dt, maxTurn * dt); fast = i.b && can; }
+    else a += clamp(s.turn, -maxTurn, maxTurn) * Math.exp(-done / 130) * dt;
+    const d = (fast ? BOOST : SPEED) * dt / 1000;
+    x += Math.cos(a) * d; y += Math.sin(a) * d; gone += d; head.push(x, y);
+  }
+  const n = s.pts.length, pts = new Float32Array(head.length + n);
+  for (let i = 0, j = head.length - 2; j >= 0; j -= 2, i += 2) { pts[i] = head[j]; pts[i + 1] = head[j + 1]; }
+  pts.set(s.pts, head.length);
+  return { ...s, ang: a, pts };
+}
+const fadeOf = (id, e) => (id === game.id ? e.k || 120 : 260);   // a large correction to my own snake is spread over more time
+// A new packet moves the prediction a little. Keep that jump as an offset and let it fade, so nothing visibly snaps.
+function carryError(prev, snap, now) {
+  if (!prev) return;
+  for (const [id, s] of snap.snakes) {
+    const old = prev.snakes.get(id); if (!old) { game.err.delete(id); continue; }
+    const mine = id === game.id, a = advance(old, spanOf(prev, now, id), mine, now); if (!mine) judge(old, s);
+    const b = advance(s, spanOf(snap, now, id), mine, now);
+    const e = game.err.get(id) || { x: 0, y: 0, a: 0, t: now }, f = Math.exp(-(now - e.t) / fadeOf(id, e));
+    const n = { x: e.x * f + a.pts[0] - b.pts[0], y: e.y * f + a.pts[1] - b.pts[1], a: e.a * f + adiff(b.ang, a.ang), t: now };
+    if (mine) n.k = clamp(80 + Math.hypot(n.x, n.y) * 5, Math.max(120, (e.k || 120) - 4), 280);
+    if (Math.hypot(n.x, n.y) > 160 || !Number.isFinite(n.x + n.y + n.a)) game.err.delete(id); else game.err.set(id, n);
+  }
+  for (const id of game.err.keys()) if (!snap.snakes.has(id)) game.err.delete(id);
+  for (const id of game.calm.keys()) if (!snap.snakes.has(id)) game.calm.delete(id);
+}
+function predict(snap, s, now, lead) {
+  const p = advance(s, spanOf(snap, now, s.id, lead), s.id === game.id, now), e = game.err.get(s.id);
+  if (e) {
+    const f = Math.exp(-(now - e.t) / fadeOf(s.id, e)), q = p.pts; let d = 0, px = q[0], py = q[1];
+    for (let i = 0; i < q.length && d < 220; i += 2) { d += Math.hypot(q[i] - px, q[i + 1] - py); px = q[i]; py = q[i + 1]; const w = f * Math.max(0, 1 - d / 220); q[i] += e.x * w; q[i + 1] += e.y * w; }
+    p.ang += e.a * f;
+  }
+  p.pts = trim(p.pts, lenOf(s));
+  return p;
+}
+
+// Far snakes. The server describes a snake only while its head is near me, so one that leaves is kept here, half see-through,
+// swims on from where it was last seen and fades out within a few seconds. While its body still lies close to me it stays
+// nearly solid, since that part is known and can be hit. A snake that comes back fades in as its stand-in fades out: no jump.
+const FADE = 4000;
+function keepFar(prev, s, now) {
+  const p = predict(prev, s, now); if (p.pts.length < 4) return;
+  game.ghosts.set(s.id, { id: s.id, name: s.name, skin: s.skin, hue: s.hue, r: s.r, ang: p.ang, pts: Array.from(p.pts), len: lenOf(s), seen: now, left: now, back: 0, alpha: 1 });
+}
+function swimFar(dt, now) {   // one step for every far snake; returns the ones to draw
+  const out = [];
+  for (const g of game.ghosts.values()) {
+    const p = g.pts; let near = false;
+    p[0] += Math.cos(g.ang) * SPEED * dt / 1000; p[1] += Math.sin(g.ang) * SPEED * dt / 1000;
+    if (Math.hypot(p[0] - p[2], p[1] - p[3]) > Math.max(10, g.r * .6)) p.unshift(p[0], p[1]);
+    g.pts = trim(p, g.len);
+    for (let i = 0; i < g.pts.length && !near; i += 8) near = Math.hypot(g.pts[i] - game.vx, g.pts[i + 1] - game.vy) < 700;
+    if (near && now - g.seen < 15000) g.left = now;
+    const want = g.back ? 0 : near && now - g.seen < 15000 ? .9 : .55 * (1 - (now - g.left) / FADE);
+    g.alpha += (want - g.alpha) * (1 - Math.exp(-dt / (g.back ? 90 : 250)));
+    if (g.alpha < .03 || (g.back && now - g.back > 400)) game.ghosts.delete(g.id); else out.push(g);
+  }
+  return out;
+}
+const fadeIn = (id, now) => { const at = game.came.get(id); if (!at) return 1; const a = (now - at) / 220; if (a >= 1) { game.came.delete(id); return 1; } return Math.max(0, a); };
+
+setInterval(() => {
+  if (!game.alive) return;
+  if (sentAim === null || Math.abs(adiff(sentAim, aim)) > .015 || sentBoost !== boost) {
+    if (boost && !sentBoost && game.mass > 15) sfx.boost();
+    sentAim = aim; sentBoost = boost; sendGame({ t: 'in', a: Math.round(aim * 1000) / 1000, b: boost ? 1 : 0 });
+    const t = clock(); hist.push({ t, a: aim, b: boost }); while (hist.length > 1 && hist[1].t < t - 1500) hist.shift();
+  }
+}, 33);
+setInterval(() => { const L = game.snaps[game.snaps.length - 1]; if (game.on && L && L.ts !== ackTs) { ackTs = L.ts; sendGame({ t: 'ack', s: L.ts, h: Math.round(clock() - lastAt) }); } }, 100);
+setInterval(() => sendGame({ t: 'ping', c: Date.now() }), 2000);
+
+// ================================================================ drawing
+const cam = { x: 0, y: 0, s: 1, z: S.zoom };
+const demoFood = (() => { const r = rnd(77); return Array.from({ length: 90 }, () => ({ x: (r() - .5) * 2300, y: (r() - .5) * 1300, v: 1 + Math.floor(r() * 4), hue: r() * 360 })); })();
+const foodR = v => (9 + 4.5 * Math.sqrt(Math.min(v, 14))) * S.foodSize;
+const M = { k: 1, x: 0, y: 0 };
+let over = true, shown = true;   // is anything drawn on the 2D canvas; is it visible. Hidden, the browser need not blend a second full-screen layer
+function begin(view) {
+  const k = M.k = cam.s * DPR; M.x = (view.cx - cam.x * cam.s) * DPR; M.y = (H / 2 - cam.y * cam.s) * DPR;
+  ctx.setTransform(k, 0, 0, k, (view.cx - cam.x * cam.s) * DPR, (H / 2 - cam.y * cam.s) * DPR);
+  if (GL) {
+    if (over) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, M.x, M.y); over = false; }
+    const c = bgTile(S.bg); GL.view(M); GL.use(c); GL.rect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0, 1, ...[view.x0 / c.width, view.y0 / c.height, view.x1 / c.width, view.y1 / c.height].map(v => v / (c.big || 1) + (c.big ? .25 : 0)));   // your own picture: large, and centred on the middle of the world
+    return;
+  }
+  if (bgKey !== S.bg) { bgKey = S.bg; bgPat = ctx.createPattern(bgTile(S.bg), 'repeat'); }
+  ctx.fillStyle = bgPat; ctx.fillRect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0);
+}
+const viewAt = cx => ({ cx, x0: cam.x - cx / cam.s, x1: cam.x + (W - cx) / cam.s, y0: cam.y - H / 2 / cam.s, y1: cam.y + H / 2 / cam.s });
+
+// Behind the menu: your snake. On the start page it swims slowly around the title; when the side menu opens it swims off to
+// the free side, where it chases the mouse and eats. Its eyes always follow the mouse.
+const pet = { x: -400, y: 0, a: -1.2, trail: [], look: 0, t: 0, side: 0, v: 90, al: 1 }, mouse = { x: 0, y: 0, at: -1e9 };
+addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now(); });
+const stage = mk(512, 512, (g, w, h) => { const r = g.createRadialGradient(256, 230, 10, 256, 256, 340); r.addColorStop(0, '#2b2442'); r.addColorStop(.55, '#1b1829'); r.addColorStop(1, '#100e19'); g.fillStyle = r; g.fillRect(0, 0, 512, 512); });
+let wallAt = -1, wallList = [];
+function walls() {   // title and form, bottom buttons, corner buttons and the side menu, in the scene's own units
+  const n = performance.now(); if (n - wallAt < 150) return wallList; wallAt = n;
+  return wallList = ($('panel').classList.contains('home') ? ['top', 'nav', 'corner'] : ['corner', 'back']).map(id => $(id).getBoundingClientRect()).filter(b => b.width).map(b => [(b.left - W / 2) / cam.s, (b.top - H / 2) / cam.s, (b.right - W / 2) / cam.s, (b.bottom - H / 2) / cam.s]);
+}
+function swimPet(dt, home, wide) {
+  const w = W / cam.s, h = H / cam.s, mx = (mouse.x - W / 2) / cam.s, my = (mouse.y - H / 2) / cam.s, now = performance.now(); let tx, ty; const B = walls(), hit = (x, y, m) => B.some(b => x > b[0] - m && x < b[2] + m && y > b[1] - m && y < b[3] + m);
+  if (home) { const rx = Math.min(500, w / 2 - 50), ry = Math.min(268, h / 2 - 60), u = Math.atan2((pet.y + 14) / ry, pet.x / rx) + .5; tx = Math.cos(u) * rx; ty = Math.sin(u) * ry - 14; }
+  else {
+    const c = wide ? -204 / cam.s : 0, u = now / 2100; tx = c + Math.sin(u) * Math.min(360, w / 4); ty = (wide ? 0 : -h / 4) + Math.sin(u * 2) * 170;
+    if (now - mouse.at < 2500 && !hit(mx, my, 30)) { tx = mx; ty = my; }
+  }
+  // keep clear of everything there is to read or click: steer away early, and never swim over it
+  let dx = tx - pet.x, dy = ty - pet.y; const l = Math.hypot(dx, dy) || 1, near = l < 70 && !home; dx /= l; dy /= l; let push = 0;
+  for (const b of B) {
+    const cx = clamp(pet.x, b[0], b[2]), cy = clamp(pet.y, b[1], b[3]), ox = pet.x - cx, oy = pet.y - cy, d = Math.hypot(ox, oy);
+    if (d > 0 && d < 130) { const f = ((130 - d) / 80) ** 2; dx += ox / d * f; dy += oy / d * f; push = Math.max(push, f); }
+  }
+  const far = Math.hypot(tx - pet.x, ty - pet.y), turn = near && push < .1 ? 0 : adiff(pet.a, Math.atan2(dy, dx)), over = home && pet.trail.some((v, i) => i % 6 === 0 && hit(v, pet.trail[i + 1], 24));
+  pet.al += ((over ? .22 : 1) - pet.al) * Math.min(1, dt * 6);   // the title just came back on top of it: fade while it hurries out
+  pet.v += ((home ? (over ? 420 : 95) : clamp(far * 1.3, 130, 330)) - pet.v) * Math.min(1, dt * 2.5);
+  pet.a += clamp(turn * 5, -1, 1) * Math.min(3.2, pet.v / 62) * dt;
+  pet.x += Math.cos(pet.a) * pet.v * dt; pet.y += Math.sin(pet.a) * pet.v * dt;
+  for (const b of B) {
+    const m = 36, l = pet.x - b[0] + m, q = b[2] + m - pet.x, u = pet.y - b[1] + m, w = b[3] + m - pet.y, k = Math.min(l, q, u, w); if (k <= 0) continue;
+    const step = Math.min(k, 460 * dt); if (k === l) pet.x -= step; else if (k === q) pet.x += step; else if (k === u) pet.y -= step; else pet.y += step;
+  }
+  const T = pet.trail; if (!T.length || Math.hypot(T[0] - pet.x, T[1] - pet.y) > 9) { T.unshift(pet.x, pet.y); if (T.length > 200) T.length = 200; }
+  const want = now - mouse.at < 6000 ? Math.atan2(my - pet.y, mx - pet.x) : pet.a; pet.look += adiff(pet.look, want) * Math.min(1, dt * 7);
+}
+function drawDemo(t) {
+  const home = $('panel').classList.contains('home'), wide = W > 700; cam.x = cam.y = 0; cam.s = clamp(Math.min(W / 1440, H / 810), .5, 1.8);
+  if (!pet.t) { pet.t = t; for (let i = 0; i < 700; i++) swimPet(1 / 60, true, wide); }
+  const dt = clamp(t - pet.t, 0, .05); pet.t = t; swimPet(dt, home, wide);
+  pet.side += clamp((home ? 0 : 1) - pet.side, -dt * 1.45, dt * 1.45); const mix = pet.side * pet.side * (3 - 2 * pet.side);
+  const view = viewAt(W / 2), w = view.x1 - view.x0, h = view.y1 - view.y0; begin(view);   // the world you picked, under a calm dark stage that lifts as the side menu opens
+  if (mix < 1) { if (GL) { GL.use(stage); GL.rect(view.x0, view.y0, w, h, 1 - mix, 0, 0, 1, 1); } else { ctx.globalAlpha = 1 - mix; ctx.drawImage(stage, view.x0, view.y0, w, h); ctx.globalAlpha = 1; } }
+  if (GL) GL.use(foodAtlas());
+  for (const f of demoFood) {
+    if (Math.hypot(f.x - pet.x, f.y - pet.y) < 44) { f.x = view.x0 + Math.random() * w; f.y = view.y0 + Math.random() * h; f.in = t; }
+    const by = Math.abs(f.x) < 330 && Math.abs(f.y + 20) < 190 || Math.abs(f.x) < 200 && f.y > h / 2 - 125 ? 0 : .38;   // none behind the title and buttons of the start page
+    pellet(f.hue, f.x, f.y, foodR(f.v) * 1.15, (by + (1 - by) * mix) * Math.min(1, (t - (f.in || -9)) / .8));
+  }
+  const pts = trim([pet.x, pet.y, ...pet.trail], 640), s = { pts, r: 27, ang: pet.a, tone: TONES[S.tone], boost: 0, alpha: pet.al };
+  if (GL && pet.al > .9) { GL.use(shade); for (let i = 0; i < pts.length - 8; i += 6) GL.rect(pts[i] - 52, pts[i + 1] - 36, 104, 104, .1, 0, 0, 1, 1); }   // a soft shadow lifts it off the page
+  drawSnake(ctx, s, SKINS[S.skin] || SKINS.classic, t, pet.look, view, M);
+}
+const shade = mk(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#000'); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+
+// names and arrows as small pictures, made once and reused every frame
+const LABEL = '600 13px "Avenir Next","Segoe UI",Ubuntu,system-ui,sans-serif', dirOf = s => (/[\u0590-\u08ff]/.test(s) ? 'rtl' : 'ltr'), tags = new Map(), arrows = new Map();
+function nameTag(name, col) {
+  const k = `${DPR} ${col} ${name}`; let c = tags.get(k); if (c) return c;
+  if (tags.size > 120) tags.clear();
+  ctx.save(); ctx.font = LABEL; const w = ctx.measureText(name).width; ctx.restore();
+  tags.set(k, c = mk(Math.ceil((w + 8) * DPR), Math.ceil(26 * DPR), (g, W) => { g.scale(DPR, DPR); g.font = LABEL; g.textAlign = 'center'; g.direction = dirOf(name); const x = W / DPR / 2; g.fillStyle = '#0009'; g.fillText(name, x + 1, 18); g.fillStyle = col; g.fillText(name, x, 17); }));
+  return c;
+}
+// The richest pile of food out of view: clearly more than usual for its area. Looked for twice a second; one arrow per pile
+// lasts 9 seconds, so it hints without nagging.
+let pileAt = 0;
+function findPile(pn, unseen) {
+  if (pn - pileAt < 500) return; pileAt = pn;
+  const C = 170, cells = new Map(); let sum = 0;
+  for (const f of game.foods.values()) {
+    if (f.ate) continue; const k = Math.floor(f.x / C) * 1000 + Math.floor(f.y / C); let c = cells.get(k); if (!c) cells.set(k, c = { v: 0, x: 0, y: 0 });
+    c.v += f.v; c.x += f.x * f.v; c.y += f.y * f.v; sum += f.v;
+  }
+  const floor = Math.max(18, sum / Math.max(1, (2 * game.vr / C) ** 2) * 5); let best = null;
+  for (const c of cells.values()) if (c.v >= floor && (!best || c.v > best.v)) { const q = { x: c.x / c.v, y: c.y / c.v, v: c.v }; if (unseen(q)) best = q; }
+  const old = game.pile;
+  if (!best) { if (old && pn - old.t > 20000) game.pile = null; return; }
+  if (old && Math.hypot(old.x - best.x, old.y - best.y) < 350) { old.x = best.x; old.y = best.y; if (pn - old.t > 30000) old.t = pn; return; }
+  if (!old || pn - old.t > 6000) game.pile = { x: best.x, y: best.y, t: pn, pile: true, near: true };
+}
+// Where an arrow in direction a sits: at the edge of the screen, or just short of the corner panels (map, leaderboard, keys)
+let boxes = [], boxesAt = -1e9;
+function edgeSpot(a) {
+  const now = performance.now(), c = Math.cos(a), s = Math.sin(a), m = 34;
+  if (now - boxesAt > 500) { boxesAt = now; boxes = ['mini', 'legend', 'lb', 'keys', 'len', 'bar'].map(i => $(i).getBoundingClientRect()).filter(b => b.width); }
+  let d = Math.min((W / 2 - m) / Math.abs(c), (H / 2 - m) / Math.abs(s));
+  for (const b of boxes) {   // step back along the line until clear of the panel
+    const near = (lo, hi, v) => (v ? [(lo - m) / v, (hi + m) / v].sort((p, q) => p - q) : lo - m < 0 && hi + m > 0 ? [-Infinity, Infinity] : [Infinity, -Infinity]);
+    const [x0, x1] = near(b.left - W / 2, b.right - W / 2, c), [y0, y1] = near(b.top - H / 2, b.bottom - H / 2, s), t0 = Math.max(x0, y0), t1 = Math.min(x1, y1);
+    if (t0 < t1 && t0 > 60 && t0 < d) d = t0;
+  }
+  return [W / 2 + c * d, H / 2 + s * d];
+}
+function arrowPic(col) {
+  let c = arrows.get(col);
+  if (!c) arrows.set(col, c = mk(112, 112, g => { g.translate(56, 56); g.scale(2.6, 2.6); g.beginPath(); g.moveTo(15, 0); g.lineTo(-9, -11); g.lineTo(-4, 0); g.lineTo(-9, 11); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#071820'; g.stroke(); g.fillStyle = col; g.fill(); }));
+  return c;
+}
+
+// What ordinary food looks like in this match, for the stand-ins: amount per area, and a sample of sizes and colours.
+const foodMix = { per: 1.5e-4, cell: 60, list: [[1, 0], [2, 75], [1, 150], [2, 210], [1, 285]], at: 0, room: 0 };
+const swap = h => (h & 1023) / 1023;   // each pellet's own place, 0 to 1, in the zone where stand-ins give way to real food
+// How far real food actually reaches on each side of me. It can fall short of the square, mostly ahead of me when I move fast;
+// blending where there is no real food yet would leave a dark band.
+const liveTo = [0, 0, 0, 0];
+function foodReach() {
+  const V = game.vr, X = game.vx, Y = game.vy; let l = 0, r = 0, t = 0, b = 0;
+  for (const f of game.foods.values()) { const x = f.x - X, y = f.y - Y; if (x < -l) l = -x; if (x > r) r = x; if (y < -t) t = -y; if (y > b) b = y; }
+  const gap = 2 * V / Math.max(1, game.foods.size);
+  [[l, X - V, Y], [r, X + V, Y], [t, X, Y - V], [b, X, Y + V]].forEach(([e, x, y], i) => {
+    const now = game.foods.size < 60 || Math.hypot(x, y) > game.wr - 60 ? V : clamp(e + gap, V * .6, V);   // no food past the edge of the world: nothing to learn there
+    liveTo[i] = Math.min(liveTo[i] ? liveTo[i] + 1.5 : V, now);
+  });
+}
+function learnFood(pn) {
+  if (pn - foodMix.at < 500 || !game.foods.size) return; foodMix.at = pn;
+  const n = 10, C = 2 * game.vr / n, x0 = game.vx - game.vr, y0 = game.vy - game.vr, cells = Array.from({ length: n * n }, () => []);
+  for (const f of game.foods.values()) { const i = Math.floor((f.x - x0) / C), j = Math.floor((f.y - y0) / C); if (i >= 0 && j >= 0 && i < n && j < n) cells[j * n + i].push(f); }
+  // only cells fully inside the world, and piles left by dead snakes count for no more than twice the usual amount
+  const ok = cells.filter((c, k) => { const x = x0 + (k % n + .5) * C, y = y0 + (Math.floor(k / n) + .5) * C; return Math.hypot(x, y) < game.wr - C; }).sort((a, b) => a.length - b.length);
+  if (ok.length < 20) return;
+  const cap = Math.max(4, ok[ok.length >> 1].length * 2), calm = ok.flatMap(c => c.slice(0, cap)); if (calm.length < 30) return;
+  const per = calm.length / ok.length / (C * C);
+  if (foodMix.room !== game.life) { foodMix.room = game.life; foodMix.per = per; foodMix.cell = clamp(Math.sqrt(.55 / per), 32, 120); foodMix.list = calm.filter(f => f.v <= 4).slice(0, 256).map(f => [f.v, f.hue]); if (!foodMix.list.length) foodMix.list = [[1, 200]]; }
+  else foodMix.per += (per - foodMix.per) * .06;
+}
+// Close to the edge of the world and heading for it: a red frame lights up along the sides of the screen, once per approach.
+let edgeSeen = null;   // the last warning: when, and how far from the edge
+function edgeGlow(me, pn) {
+  if (!me) { edgeSeen = null; return; }
+  const x = me.pts[0], y = me.pts[1], d = Math.hypot(x, y) || 1, gap = game.wr - d, out = (x * Math.cos(me.ang) + y * Math.sin(me.ang)) / d;
+  if (edgeSeen && gap > edgeSeen.gap + 200) edgeSeen = null;   // swam away: the next approach counts as a new one
+  if (!S.edgeGlow || out < .3 || gap > 100 + (me.boost ? BOOST : SPEED) * out * 2.1) return;   // about two and a half seconds before the edge
+  if (edgeSeen && (pn - edgeSeen.at < 4800 || gap > edgeSeen.gap / 2)) return;   // lingering nearby stays quiet; at half the distance it warns again
+  edgeSeen = { at: pn, gap }; const g = $('glow'); g.classList.remove('on'); void g.offsetWidth; g.classList.add('on');
+}
+
+$('glow').onanimationend = () => $('glow').classList.remove('on');
+
+function drawGame(now, pn, t) {
+  const L = game.snaps[game.snaps.length - 1];
+  if (!L && GL) { drawDemo(t); return; }
+  if (!L) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#071820'; ctx.fillRect(0, 0, cv.width, cv.height); return; }
+  const meRaw = game.alive && L.snakes.get(game.id), me = meRaw ? predict(L, meRaw, now) : null;
+  if (me) { cam.x = me.pts[0]; cam.y = me.pts[1]; } else if (Math.hypot(game.vx - cam.x, game.vy - cam.y) > 300) { cam.x += (game.vx - cam.x) * .1; cam.y += (game.vy - cam.y) * .1; }   // after a death: stay put, don't slide back
+  cam.z += (S.zoom - cam.z) * .18;
+  const target = Math.hypot(W, H) / 2 / game.vr * cam.z;
+  cam.s = Number.isFinite(cam.s) && Math.abs(cam.s / target - 1) < 3 ? cam.s + (target - cam.s) * .25 : target;
+  const view = viewAt(W / 2); begin(view);
+  const R = game.wr; edgeGlow(me, pn);
+  if (Math.max(Math.hypot(view.x0, view.y0), Math.hypot(view.x1, view.y0), Math.hypot(view.x0, view.y1), Math.hypot(view.x1, view.y1)) > R - 20) {
+    over = true; ctx.beginPath(); ctx.rect(view.x0, view.y0, view.x1 - view.x0, view.y1 - view.y0); ctx.arc(0, 0, R, 0, TAU, true); ctx.fillStyle = '#3d0d12cc'; ctx.fill('evenodd');
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.strokeStyle = '#ff7a5c'; ctx.lineWidth = 10; ctx.stroke();
+  }
+  if (GL) GL.use(foodAtlas());
+  // The server describes food only in a square around me. Past it goes stand-in food that copies the real thing (same amount,
+  // sizes and colours), and three things keep the square from showing: all food dims with distance from me, whichever kind it is,
+  // each pellet changes over at its own depth inside the border, and as the stand-ins fade out the real ones fade in by just as much.
+  const V = game.vr, soft = S.filler, depth = (x, y) => Math.min(liveTo[0] + x - game.vx, liveTo[1] - x + game.vx, liveTo[2] + y - game.vy, liveTo[3] - y + game.vy);
+  // the zone is narrow at normal zoom (just off screen) and wider and slower the further out I look
+  const out = clamp((1 / cam.z - 1) / .6, 0, 1), half = 30 + 50 * out, span = 110 + 90 * out, real = (u, d) => clamp((d - half - u * span) / (2 * half) + .5, 0, 1);
+  const dim = (x, y) => { const p = clamp((Math.hypot(x - cam.x, y - cam.y) / V - .55) / 1.35, 0, 1); return 1 - p * p * (3 - 2 * p) * .45; };
+  if (soft) {
+    learnFood(pn);
+    const C = foodMix.cell, odds = foodMix.per * C * C, mix = foodMix.list, a = Math.floor(view.x0 / C), b = Math.ceil(view.x1 / C), c = Math.floor(view.y0 / C), d = Math.ceil(view.y1 / C);
+    for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) {
+      let h = Math.imul(i, 374761393) + Math.imul(j, 668265263); h = Math.imul(h ^ h >>> 13, 1274126177); h ^= h >>> 16;
+      let q = Math.imul(h ^ h >>> 15, 2246822519); q ^= q >>> 13;
+      if ((q & 4095) / 4096 >= odds) continue;
+      const x = (i + (h & 1023) / 1023) * C, y = (j + (h >>> 10 & 1023) / 1023) * C, al = 1 - real(swap(q >>> 12), depth(x, y));
+      if (!al || x * x + y * y > (R - 30) ** 2) continue;
+      const f = mix[(h >>> 20) % mix.length]; pellet(f[1], x, y, foodR(f[0]), al * dim(x, y));
+    }
+  }
+  const reach = me ? me.r + 14 : 0;
+  for (const f of game.foods.values()) {
+    if (f.x < view.x0 - 30 || f.x > view.x1 + 30 || f.y < view.y0 - 30 || f.y > view.y1 + 30) continue;
+    if (f.ate) { if (pn - f.ate < 1000) continue; f.ate = 0; }
+    if (me && (f.x - me.pts[0]) ** 2 + (f.y - me.pts[1]) ** 2 < reach * reach) { f.ate = pn; game.eats.push({ ...f, by: game.id, t: pn }); sfx.eat(); continue; }
+    const r = foodR(f.v) * Math.min(1, .4 + (pn - f.born) / 400);
+    if (soft) { const al = f.v > 4 ? clamp(depth(f.x, f.y) / 60, 0, 1) : real(f.swap, depth(f.x, f.y)); if (al) pellet(f.hue, f.x, f.y, r, al * dim(f.x, f.y)); } else pellet(f.hue, f.x, f.y, r);
+  }
+  // rivals
+  const list = [];
+  for (const s of L.snakes.values()) if (s.id !== game.id) list.push(predict(L, s, now));
+  giants(list, me, pn);
+  const heads = new Map(list.map(s => [s.id, s.pts])); if (me) heads.set(game.id, me.pts);
+  game.eats = game.eats.filter(e => {
+    const p = (pn - e.t) / 160; if (p >= 1) return false;
+    const h = heads.get(e.by), r = foodR(e.v) * (1 - p), x = h ? e.x + (h[0] - e.x) * p : e.x, y = h ? e.y + (h[1] - e.y) * p : e.y;
+    pellet(e.hue, x, y, r); return true;
+  });
+  const far = swimFar(clamp(pn - (game.farAt || pn), 0, 100), now); game.farAt = pn;
+  if (S.far) for (const s of far) drawSnake(ctx, s, rivalSkin(s.skin), t, s.ang, view, M);
+  for (const s of list) { if (S.far && game.came.has(s.id)) s.alpha = fadeIn(s.id, now); drawSnake(ctx, s, rivalSkin(s.skin), t, s.ang, view, M); }
+  if (me) drawSnake(ctx, { ...me, tone: TONES[S.tone] }, SKINS[S.skin] || SKINS.classic, t, aim, view, M);
+  if (slip.trace) slip.trace.push({ t: pn, me: me && [me.pts[0], me.pts[1], me.pts[me.pts.length - 2], me.pts[me.pts.length - 1], me.pts.length], cw: cv.width, b: me && me.boost, rtt: game.rtt, h: list.map(s => [s.id, s.pts[0], s.pts[1], s.pts[s.pts.length - 2], s.pts[s.pts.length - 1], s.boost]) });
+  // aids
+  const ring = (x, y, r, col, w) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.strokeStyle = '#000000a0'; ctx.lineWidth = (w + 2.5) / cam.s; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w / cam.s; ctx.stroke(); };
+  if (me && S.heads) for (const s of L.snakes.values()) {   // where nearby rival heads really are by now
+    if (s.id === game.id || Math.hypot(s.pts[0] - me.pts[0], s.pts[1] - me.pts[1]) > 420) continue;
+    over = true; const g = predict(L, s, now, 1), x = g.pts[0], y = g.pts[1], c = Math.cos(g.ang), q = Math.sin(g.ang), r = g.r;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = '#ff5a4840'; ctx.fill(); ring(x, y, r, '#ff7a5c', 2.5);
+    ctx.beginPath(); ctx.moveTo(x + c * (r * 1.75), y + q * (r * 1.75)); ctx.lineTo(x + c * r * 1.2 - q * r * .5, y + q * r * 1.2 + c * r * .5); ctx.lineTo(x + c * r * 1.2 + q * r * .5, y + q * r * 1.2 - c * r * .5); ctx.closePath(); ctx.fillStyle = '#ff7a5c'; ctx.fill();
+  }
+  game.bursts = game.bursts.filter(b => {
+    const p = (pn - b.t) / 650; if (p >= 1) return false;
+    const e = 1 - (1 - p) ** 3, sp = foodSprite(b.hue, 'orb'), n = b.big ? 18 : 11, D = b.big ? 230 : 130; if (GL) GL.use(sp); else ctx.globalAlpha = 1 - p;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU + i * i, d = D * e * (.5 + (i * 37 % 10) / 20), r = 24 * (1 - p * .5); if (GL) GL.rect(b.x + Math.cos(a) * d - r, b.y + Math.sin(a) * d - r, r * 2, r * 2, 1 - p); else ctx.drawImage(sp, b.x + Math.cos(a) * d - r, b.y + Math.sin(a) * d - r, r * 2, r * 2); }
+    ctx.globalAlpha = 1; return true;
+  });
+  // names, at a constant size on screen
+  if (GL) GL.view({ k: 1, x: 0, y: 0 }); else { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.font = LABEL; ctx.textAlign = 'center'; }
+  const label = (s, name, c) => { const x = (s.pts[0] - cam.x) * cam.s + W / 2, y = (s.pts[1] - cam.y) * cam.s + H / 2 + s.r * cam.s + 18; if (x < -80 || x > W + 80 || y < 0 || y > H + 20) return;
+    if (GL) { const p = nameTag(name, c); GL.use(p); GL.rect(Math.round(x * DPR - p.width / 2), Math.round((y - 17) * DPR), p.width, p.height); return; }
+    ctx.direction = dirOf(name); ctx.fillStyle = '#0009'; ctx.fillText(name, x + 1, y + 1); ctx.fillStyle = c; ctx.fillText(name, x, y); };
+  findPals(list);
+  if (S.far) for (const s of far) if (s.name && s.alpha > .2 && !s.back) label(s, s.name, '#9db6b8');
+  for (const s of list) if (s.name) { const q = game.pals.get(s.id); label(s, q ? `★ ${s.name}` : s.name, q ? q.col : '#e3eeee'); }
+  if (me && S.myName) label(me, me.name, accent());
+  // The map marks every spot (white = where I last died). At the edge of the screen there is at most one arrow, and only to
+  // food that is out of view: my own kill first, then a big kill nearby, then the richest pile the server tells us about.
+  game.marks = game.marks.filter(k => pn - k.t < markLife(k) && !(me && Math.hypot(k.x - me.pts[0], k.y - me.pts[1]) < 160));
+  const unseen = k => k.x < view.x0 || k.x > view.x1 || k.y < view.y0 || k.y > view.y1;
+  let k = null;
+  if (me && S.arrows) {
+    k = game.marks.findLast(m => !m.near && !m.death && pn - m.t < 12000 && unseen(m)) || game.marks.find(m => m.near && pn - m.t < 10000 && unseen(m)) || null;
+    if (!k) { findPile(pn, unseen); const p = game.pile; if (p && pn - p.t < 9000 && unseen(p)) k = p; }
+  }
+  const to = me && spotOf(game.follow);   // a snake I chose to follow takes the arrow, until it comes into view
+  if (to) { if (unseen(to)) k = { x: to.x, y: to.y, t: pn, col: to.col }; else { game.follow = 0; toast(say(`${iso(to.name)} על המסך`, `${iso(to.name)} is on screen`), 1200); } }
+  if (k) {
+    const a = Math.atan2(k.y - me.pts[1], k.x - me.pts[0]), [x, y] = edgeSpot(a);
+    const al = (.84 + .16 * Math.sin(pn / 220)) * Math.min(1, ((k.pile ? 9000 : k.near ? 10000 : 12000) - (pn - k.t)) / 800), p = arrowPic(markCol(k)), q = 34;
+    if (GL) { const c = Math.cos(a) * q * DPR, s = Math.sin(a) * q * DPR, X = x * DPR, Y = y * DPR; GL.use(p); GL.quad(X - c + s, Y - s - c, 0, 0, X + c + s, Y + s - c, 1, 0, X - c - s, Y - s + c, 0, 1, X + c - s, Y + s + c, 1, 1, Math.max(0, al)); }
+    else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = Math.max(0, al); ctx.drawImage(p, -q, -q, q * 2, q * 2); ctx.restore(); }
+  }
+  if (pn - miniAt >= 95) { miniAt = pn; drawMini(me, R); }
+  if ($('lenNum').textContent !== String(game.mass)) $('lenNum').textContent = game.mass;
+}
+let miniAt = 0;
+function drawMini(me, R) {   // ten times a second is plenty for a map this small
+  mctx.setTransform(1, 0, 0, 1, 132, 132); mctx.clearRect(-132, -132, 264, 264);
+  mctx.beginPath(); mctx.arc(0, 0, 126, 0, TAU); mctx.fillStyle = '#071820b0'; mctx.fill(); mctx.strokeStyle = '#ffffff26'; mctx.lineWidth = 2; mctx.stroke();
+  const mm = game.lb && game.lb.mm, dot = (x, y, r, col, on) => { mctx.beginPath(); mctx.arc(x, y, r, 0, TAU); mctx.fillStyle = col; mctx.fill(); if (on) { mctx.beginPath(); mctx.arc(x, y, r + 5, 0, TAU); mctx.strokeStyle = '#ffffff'; mctx.lineWidth = 2.5; mctx.stroke(); } };
+  // the server's dots are the top 10, in leaderboard order: the first three in colour, the rest faint
+  if (mm) for (let i = Math.min(10, mm.length >> 1) - 1; i >= 0; i--) {
+    const id = game.lb.top[i] && game.lb.top[i][0]; if (id === game.id) continue;
+    const big = S.top3 && i < 3; dot(mm[i * 2] * 1.26, mm[i * 2 + 1] * 1.26, big ? 6.5 : 2.5, big ? MEDAL[i] : '#ffffff50', big && id === game.follow);
+  }
+  if (S.arrows) for (const k of game.marks) { const x = k.x / R * 126, y = k.y / R * 126, z = k.death ? 9 : 6; mctx.strokeStyle = markCol(k); mctx.lineWidth = k.death ? 5 : 4; mctx.beginPath(); mctx.moveTo(x - z, y - z); mctx.lineTo(x + z, y + z); mctx.moveTo(x + z, y - z); mctx.lineTo(x - z, y + z); mctx.stroke(); }
+  for (const q of game.pals.values()) dot(q.x / R * 126, q.y / R * 126, 6.5, q.col, q.id === game.follow);
+  if (me) {   // me: a white arrowhead pointing where I am heading
+    mctx.save(); mctx.translate(me.pts[0] / R * 126, me.pts[1] / R * 126); mctx.rotate(me.ang); mctx.beginPath(); mctx.moveTo(10, 0); mctx.lineTo(-6, -6); mctx.lineTo(-3, 0); mctx.lineTo(-6, 6); mctx.closePath();
+    mctx.lineJoin = 'round'; mctx.strokeStyle = '#071820'; mctx.lineWidth = 4; mctx.stroke(); mctx.fillStyle = '#ffffff'; mctx.fill(); mctx.restore();
+  }
+}
+let failed = false;
+let lastFrame = 0;
+function paint(pn) { if (game.on) drawGame(performance.timeOrigin + pn, pn, pn / 1000); else drawDemo(pn / 1000); if (GL) GL.flush(); }
+// Between a match and the menu: a picture of the scene being left melts away over the new one, which is already running underneath.
+let melting = 0;
+function dissolve(into) {
+  if (calm.matches || GL && GL.lost) return; const g = $('ghost'); for (const a of g.getAnimations()) a.cancel();
+  try { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]); paint(lastFrame); g.width = cv.width; g.height = cv.height; const c = g.getContext('2d'); if (GL) c.drawImage(wcv, 0, 0, g.width, g.height); if (!GL || over) c.drawImage(cv, 0, 0); } catch (e) { console.error(e); return; }
+  g.hidden = false; melting = performance.now(); g.dataset.into = into ? 1 : ''; g.dataset.ms = into && game.on ? 380 : 750;   // another round: quick, so old snakes aren't mistaken for real ones
+}
+function melt() {   // starts once the new scene has something to show
+  if (!melting || game.on && !game.snaps.length && performance.now() - melting < 1500) return; melting = 0; const g = $('ghost');
+  g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${g.dataset.into ? 1.18 : 1.05})` }], { duration: +g.dataset.ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => { g.hidden = true; g.width = g.height = 1; };
+}
+// a copy of something on screen that fades out while the real one is already gone
+function fadeOut(e, to = 'none', ms = 450) {
+  if (calm.matches || e.hidden) return; const b = e.getBoundingClientRect(); if (!b.width) return;
+  const c = e.cloneNode(true), from = e.querySelectorAll('canvas'); c.querySelectorAll('canvas').forEach((k, i) => { if (from[i].width) k.getContext('2d').drawImage(from[i], 0, 0); });
+  c.inert = true; Object.assign(c.style, { position: 'fixed', inset: 'auto', left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', maxWidth: 'none', margin: 0, animation: 'none', pointerEvents: 'none' });
+  document.body.append(c); c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: to }], { duration: ms, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }); setTimeout(() => c.remove(), ms);
+}
+const easeIn = (e, from = 'none') => { if (!calm.matches) e.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.3,.6,.2,1)' }); };
+function frame(pn) {   // pn is the screen's own frame time: evenly spaced, unlike the moment this code happens to run
+  requestAnimationFrame(frame);
+  const began = performance.now(), dt = clamp(pn - lastFrame, 0, 250); lastFrame = pn;
+  if (Q.dirty) { Q.dirty = false; resize(); }
+  easeClock(dt);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.setLineDash([]);
+  if (GL && GL.lost) return;
+  melt();
+  try { paint(pn); if (GL) { if (over !== shown) { shown = over; cv.style.opacity = shown ? '' : 0; } } } catch (e) { if (!failed) { failed = true; console.error(e); } }
+  perf(pn, performance.now() - began);
+}
+function renderLb() {
+  const { top, rank, n } = game.lb;
+  $('lb').replaceChildren(...top.map(([id, name, mass], i) => {
+    const pal = id !== game.id && friends.get(norm(name)), li = el('li', { className: id === game.id ? 'me' : '' }, el('i', { textContent: i + 1 }), el('span', { textContent: (pal ? '★ ' : '') + name }), el('b', { textContent: mass.toLocaleString() }));
+    const c = id === game.id ? '' : MEDAL[i] || pal; if (c) { li.style.color = c; li.firstChild.style.color = c; } return li;
+  }));
+  if (game.alive && rank && !top.some(r => r[0] === game.id)) $('lb').append(el('li', { className: 'me' }, el('i', { textContent: rank }), el('span', { textContent: S.name || tr('אורח') }), el('b', { textContent: game.mass.toLocaleString() })));
+  $('rank').textContent = game.alive && rank ? say(`מקום ${rank} מתוך ${n}`, `${rank} of ${n}`) + (best.len ? say(` · שיא ${best.len.toLocaleString()}`, ` · best ${best.len.toLocaleString()}`) : '') : '';
+  if (game.alive) record();
+  $('keys').hidden = !S.keys;
+  // names for the coloured dots on the map: the top 3, then friends. Clicking a name points the arrow at that snake
+  if (game.follow && !spotOf(game.follow)) { game.follow = 0; toast(say('החץ כובה', 'Arrow off'), 1200); }   // it died, or the server no longer says where it is
+  const rows = S.top3 ? top.slice(0, 3).map(([id, name], i) => [iso(name), MEDAL[i], id]).filter(q => q[2] !== game.id) : [];
+  for (const q of game.pals.values()) rows.push([`★ ${iso(q.name)}`, q.col, q.id]);
+  if (game.follow && !rows.some(q => q[2] === game.follow)) { const q = spotOf(game.follow); rows.unshift([iso(q.name), q.col, q.id]); }   // slipped out of the top 3: keep it here to switch off
+  $('legend').replaceChildren(...rows.slice(0, 8).map(([t, c, id]) => { const li = el('li', { textContent: t, className: id === game.follow ? 'on' : '' }); li.style.color = c; li.dataset.id = id; return li; }));
+}
+// Friends whose position the server tells us: any snake it describes to us, or one of the 10 biggest (from the map dots).
+function findPals(list) {
+  game.list = list;
+  game.pals.clear(); if (!friends.size) return;
+  for (const s of list) { const col = friends.get(norm(s.name)); if (col) game.pals.set(s.id, { id: s.id, name: s.name, col, x: s.pts[0], y: s.pts[1] }); }
+  const { top, mm } = game.lb || {};
+  if (mm) top.forEach(([id, name], i) => { const col = friends.get(norm(name)); if (col && id !== game.id && !game.pals.has(id) && i * 2 < mm.length) game.pals.set(id, { id, name, col, x: mm[i * 2] / 100 * game.wr, y: mm[i * 2 + 1] / 100 * game.wr }); });
+}
+// Where a followed snake is: a friend, or one of the top 10 (exact when it is near, otherwise from the map dots).
+function spotOf(id) {
+  if (!id || id === game.id) return null;
+  const pal = game.pals.get(id); if (pal) return pal;
+  const { top = [], mm = [] } = game.lb || {}, i = top.findIndex(r => r[0] === id); if (!S.top3 || i < 0) return null;
+  const s = (game.list || []).find(s => s.id === id), q = { id, name: top[i][1], rank: i + 1, col: MEDAL[i] || '#e3eeee' };
+  if (s) return { ...q, x: s.pts[0], y: s.pts[1] };
+  return i * 2 + 1 < mm.length ? { ...q, x: mm[i * 2] / 100 * game.wr, y: mm[i * 2 + 1] / 100 * game.wr } : null;
+}
+function follow(id) { game.follow = game.follow === id ? 0 : id; const q = spotOf(game.follow); toast(q ? say(`החץ מוביל אל ${iso(q.name)}`, `Arrow points to ${iso(q.name)}`) : say('החץ כובה', 'Arrow off'), 1200); if (game.lb) renderLb(); }
+
+// ================================================================ controls
+const aimFrom = (x, y) => { aim = Math.atan2(y - H / 2, x - W / 2); };
+addEventListener('mousemove', e => { if (!$('panel').contains(e.target)) aimFrom(e.clientX, e.clientY); });
+cv.addEventListener('mousedown', e => { if (e.button === 0) boost = true; });
+mini.addEventListener('pointerdown', e => {   // click a friend's or a top 3 dot to follow it, click again to stop
+  const b = mini.getBoundingClientRect(), x = ((e.clientX - b.left) / b.width * 264 - 132) / 126 * game.wr, y = ((e.clientY - b.top) / b.height * 264 - 132) / 126 * game.wr;
+  const dots = [...game.pals.values(), ...(S.top3 && game.lb ? game.lb.top.slice(0, 3).map(r => spotOf(r[0])).filter(Boolean) : [])];
+  let hit = null, near = 24 / 126 * game.wr; for (const q of dots) { const d = Math.hypot(q.x - x, q.y - y); if (d < near) { near = d; hit = q; } }
+  if (hit) follow(hit.id);
+});
+$('legend').addEventListener('pointerdown', e => { const li = e.target.closest('li[data-id]'); if (li) follow(+li.dataset.id); });
+addEventListener('mouseup', () => { boost = false; });
+addEventListener('blur', () => { boost = false; });
+function setZoom(z) { S.zoom = Math.round(clamp(z, .35, 2.5) * 100) / 100; save(); if (Math.abs(S.zoom - 1) < .03) S.zoom = 1; showZoom(); }
+// a thin line that shows only while zooming. The small tick: below it, the view reaches past what the server sends live
+let zoomT = 0;
+function showZoom() {
+  const z = $('zoom'), at = v => `${(Math.log(clamp(v, .35, 2.5) / .35) / Math.log(2.5 / .35) * 100).toFixed(1)}%`;
+  z.style.setProperty('--at', at(S.zoom)); z.style.setProperty('--live', at(H / Math.hypot(W, H))); z.lastChild.textContent = `${Math.round(S.zoom * 100)}%`;
+  z.classList.add('on'); clearTimeout(zoomT); zoomT = setTimeout(() => z.classList.remove('on'), 1300);
+}
+addEventListener('wheel', e => { if (!game.on || $('panel').contains(e.target) || $('back').contains(e.target)) return; e.preventDefault(); setZoom(S.zoom * Math.exp(-clamp(e.deltaY, -120, 120) * .0009)); }, { passive: false });
+addEventListener('keydown', e => {
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && game.on && $('death').hidden) { showPanel($('panel').hidden); return; }
+  if (!game.on) return;
+  if ((e.code === 'Space' || e.key === 'Enter') && !$('death').hidden) {   // straight into another round; a boost key still held from before doesn't count
+    if (e.target === $('toMenu')) return;
+    e.preventDefault(); if (!e.repeat && $('panel').hidden) $('again').onclick(); return;
+  }
+  if (e.key === '+' || e.key === '=') setZoom(S.zoom * 1.12);
+  else if (e.key === '-' || e.key === '_') setZoom(S.zoom / 1.12);
+  else if (e.key === '0') setZoom(1);
+  else if (e.code === 'KeyF' && !e.repeat) {   // next friend, then off
+    const ids = [...game.pals.keys()], i = ids.indexOf(game.follow);
+    if (!ids.length) toast(say('אין כרגע חברים במפה', 'No friends on the map right now'), 1200); else if (i === ids.length - 1) follow(game.follow); else follow(ids[i + 1]);
+  }
+  else if (e.code === 'KeyM' && !e.repeat) { S.top3 = !S.top3; save(); toast(S.top3 ? say('שלושת הגדולים מוצגים במפה', 'Top 3 shown on the map') : say('שלושת הגדולים הוסתרו מהמפה', 'Top 3 hidden from the map'), 1200); if (tab === 'assist') renderTab(); }   // by position, so it works in a Hebrew layout too
+  else if (e.code === 'KeyH' && !e.repeat) { S.keys = !S.keys; save(); $('keys').hidden = !S.keys; toast(S.keys ? say('רשימת המקשים מוצגת', 'Key list shown') : say('רשימת המקשים הוסתרה. H מחזיר אותה', 'Key list hidden. Press H to bring it back'), 1800); if (tab === 'assist') renderTab(); }
+  else if ((e.code === 'Space' || e.code === 'ArrowUp') && game.alive) { if (!e.repeat) boost = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp') boost = false; });
+let held = false;
+const touch = e => { e.preventDefault(); const t = e.targetTouches[0]; if (t) aimFrom(t.clientX, t.clientY); boost = held || e.targetTouches.length > 1; };
+for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) cv.addEventListener(ev, touch, { passive: false });
+$('boostBtn').addEventListener('pointerdown', () => { held = boost = true; });
+for (const ev of ['pointerup', 'pointercancel']) $('boostBtn').addEventListener(ev, () => { held = boost = false; });
+
+// ================================================================ menu
+let toastT = 0, linking = false;
+function toast(msg, ms = 3000) { $('toast').textContent = msg; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), ms); }
+let noticeT = 0;
+function notice(msg) { $('notice').textContent = msg; $('notice').classList.add('on'); clearTimeout(noticeT); noticeT = setTimeout(() => $('notice').classList.remove('on'), 2500); }
+// The menu has two layouts made of the same elements: the centred start page, and the side menu (also used during a match).
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function fitTop() { if (!$('panel').hidden && !$('panel').classList.contains('home')) $('back').style.setProperty('--top', $('top').offsetHeight + 'px'); }   // the tabs start right below whatever is above them
+new ResizeObserver(fitTop).observe($('top'));
+function layout(home) {
+  wallAt = -1;
+  const on = !home && !$('panel').hidden; $('panel').classList.toggle('home', home); fitTop();
+  $('back').classList.toggle('on', on); $('back').inert = !on; $('nav').inert = !home;
+  $('corner').hidden = game.on; $('homeBtn').hidden = home;
+}
+const spot = e => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, h: b.height }; };
+function go(home, change) {   // one continuous motion: every shared element travels from its old place to its new one, in step with the panel
+  const els = [$('panel').querySelector('h1'), $('name'), $('play'), $('friendsBtn'), $('rooms'), $('status')], was = els.map(spot);
+  for (const e of els) for (const a of e.getAnimations()) a.cancel();
+  if (change) change(); layout(home);
+  $('morph') && $('morph').remove();
+  if (!calm.matches) {   // the button at the bottom stretches into the row of tabs, and back
+    const n = $('navGo').getBoundingClientRect(), T = $('tabs'), b = { left: innerWidth - 16 - $('back').offsetWidth + T.offsetLeft, top: innerHeight - 16 - $('back').offsetHeight + T.offsetTop, width: T.offsetWidth, height: T.offsetHeight };
+    const g = el('div', { id: 'morph' }), at = q => ({ left: q.left + 'px', top: q.top + 'px', width: q.width + 'px', height: q.height + 'px' }), pose = { duration: 700, easing: 'cubic-bezier(.45,.05,.15,1)', fill: 'both' };
+    g.innerHTML = $('navGo').innerHTML; document.body.append(g); $('nav').style.opacity = 0;
+    g.animate(home ? [at(b), at(n)] : [at(n), at(b)], pose); setTimeout(() => { if (g.isConnected) { g.remove(); $('nav').style.opacity = ''; } }, 720);
+    g.animate(home ? [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 700, fill: 'both' });
+    for (const c of g.children) c.animate(home ? [{ opacity: 0 }, { opacity: 0, offset: .45 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0, offset: .4 }, { opacity: 0 }], { duration: 700, fill: 'both' });
+    if (!home) T.animate([{ opacity: 0 }, { opacity: 0, offset: .5 }, { opacity: 1 }], 700);
+  }
+  if (calm.matches) return;
+  els.forEach((e, i) => {
+    const a = was[i], b = spot(e), box = i === 1 || i === 2 || i === 4; if (!b.w) return; if (!a.w) return easeIn(e);
+    if (e.id === 'status') { e.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], 700); return; }
+    const size = q => (box ? { width: q.w + 'px', height: q.h + 'px' } : {});
+    e.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` + (i ? '' : ` scale(${a.h / b.h})`), ...size(a) }, { transform: 'none', ...size(b) }], { duration: 700, easing: 'cubic-bezier(.45,.05,.15,1)' });
+  });
+}
+function openTab(k) {
+  const order = Object.keys(TABS), step = order.indexOf(k) - order.indexOf(tab); if (!step) return;
+  tab = k; renderTab();
+  if (!calm.matches) $('body').animate([{ opacity: 0, transform: `translateX(${Math.sign(step) * say(-1, 1) * 34}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.3,.9,.3,1)' });   // the new tab comes in from its own side
+}
+// Scrolling down on the start page opens the menu; scrolling up over the free area goes back. Inside the menu, scrolling only scrolls its list.
+let rolled = 0, rolledAt = 0;
+addEventListener('wheel', e => {
+  if (game.on || $('panel').hidden || e.ctrlKey) return; const n = performance.now(), home = $('panel').classList.contains('home');
+  if (n - rolledAt > 250) rolled = 0; const quiet = n < rolledAt; if (!quiet) rolledAt = n;
+  if (quiet || !home && (e.target.closest('#back') || e.target.closest('#panel'))) return;
+  rolled += e.deltaY * (e.deltaMode ? 30 : 1);
+  if (home ? rolled > 50 : rolled < -50) { rolled = 0; rolledAt = n + 900; go(!home); }   // one move per gesture: ignore the touchpad's leftover glide
+}, { passive: true });
+function showPanel(on) {
+  showBest(); if (!on) fadeOut($('panel'), $('panel').classList.contains('home') ? 'scale(1.08)' : 'translateX(70px)');
+  $('panel').hidden = !on; $('playBox').hidden = game.on; $('liveBox').hidden = !game.on; layout(!game.on);
+  if (on && game.on && !calm.matches) $('panel').animate([{ opacity: 0, transform: 'translateX(70px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.45,.05,.15,1)' });
+}
+$('navGo').onclick = () => go(false); $('homeBtn').onclick = () => go(true);
+const showRooms = on => { $('rooms').hidden = !on; $('friendsBtn').setAttribute('aria-expanded', on); };
+$('friendsBtn').onclick = () => { showRooms($('rooms').hidden); if (!$('rooms').hidden) $('code').focus(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !game.on && !$('panel').classList.contains('home')) go(true); });
+$('name').value = S.name;
+$('name').oninput = () => { S.name = $('name').value.trim(); save(); };
+$('playBox').onsubmit = e => { e.preventDefault(); const c = $('code').value.trim().toUpperCase(); join(c ? { code: c } : {}); };
+$('joinCode').onclick = () => { const c = $('code').value.trim().toUpperCase(); if (c) join({ code: c }); else $('code').focus(); };
+$('create').onclick = () => join({ create: true });
+$('openPanel').onclick = () => showPanel($('panel').hidden);
+$('resume').onclick = () => showPanel(false);
+$('leave').onclick = $('toMenu').onclick = () => { sendGame({ t: 'leave' }); leaveGame(); };
+let againAt = 0;
+$('again').onclick = () => { const n = performance.now(); if (n - againAt < 2000) return; againAt = n; join(game.code ? { code: game.code } : {}); };   // one request per press, however often it is hit
+$('invite').onclick = () => { const u = new URL(location.href); u.search = '?room=' + game.code; u.hash = ''; navigator.clipboard.writeText(u.href).then(() => toast(say('הקישור הועתק. חבר שיפתח אותו ייכנס לחדר הזה', 'Link copied. A friend who opens it joins this room'), 3000), () => toast(u.href, 6000)); };
+{ const c = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); if (/^[A-Z0-9]{4}$/.test(c)) { $('code').value = c; showRooms(true); } }
+
+setAccent();
+const TABS = { skin: 'נחש', world: 'זירה', assist: 'הגדרות' };
+let tab = 'skin';
+for (const [k, n] of Object.entries(TABS)) $('tabs').append(el('button', { textContent: n, id: 'tab-' + k, onclick() { openTab(k); } }));
+for (const b of $('tabs').children) b.setAttribute('role', 'tab');
+if (store.get('ss_bg')) useOwn(store.get('ss_bg'), () => { if (tab === 'world') renderTab(); });
+function ownBox() {   // the last tile: your own picture
+  const c = mk(220, 104, (g, w, h) => { if (ownPic) { const k = Math.max(w / ownPic.width, h / ownPic.height); g.drawImage(ownPic, (w - ownPic.width * k) / 2, (h - ownPic.height * k) / 2, ownPic.width * k, ownPic.height * k); } else { g.strokeStyle = '#ffffff70'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(110, 32); g.lineTo(110, 72); g.moveTo(90, 52); g.lineTo(130, 52); g.stroke(); } });
+  const b = el('button', { className: 'pick', type: 'button', onclick() { if (!ownPic) return pickOwn(); S.bg = 'own'; save(); renderTab(); } }, c, el('span', { textContent: say('רקע משלי', 'My own picture') })); b.dataset.key = 'bg'; b.setAttribute('aria-pressed', S.bg === 'own' && !!ownPic);
+  return el('div', { className: 'row', style: 'margin-top:8px' }, b, ownPic ? el('button', { type: 'button', className: 'btn', textContent: say('החלפת תמונה', 'Change picture'), onclick: pickOwn }) : '');
+}
+const lab = t => el('div', { className: 'lab', textContent: tr(t) });
+function picks(key, items, paint) {
+  const g = el('div', { className: 'grid' });
+  for (const [k, it] of Object.entries(items)) {
+    const id = key + k + (it.hueful ? S.tone : key === 'food' ? S.foodColor : ''), c = shots.get(id) || mk(220, 104, x => paint(x, k, it)); shots.set(id, c);
+    const b = el('button', { className: 'pick', type: 'button' }, c, el('span', { textContent: tr(it.n) }));
+    b.dataset.key = key; b.setAttribute('aria-pressed', S[key] === k);
+    b.onclick = () => { S[key] = k; save(); for (const o of g.parentNode.querySelectorAll('.pick')) if (o.dataset.key === key) o.setAttribute('aria-pressed', o === b); if (key === 'skin') $('hueBox').hidden = !it.hueful; };
+    g.append(b);
+  }
+  return g;
+}
+const SKIN_GROUPS = [['בצבע שלך', 'classic'], ['חיות', 'tiger leopard zebra giraffe cow bee ladybug koi dragon coral'], ['טעים', 'melon pizza donut honey berry mint'], ['זוהר', 'neon galaxy aurora bolt lava abyss gold ember zigzag'], ['דוגמאות', 'sunset prism pastel waves hearts flowers arrows race mono dusk frost moss ghost']];
+const shots = new Map();   // previews are painted once
+const paintSkin = (g, k, it) => { const pts = []; for (let x = 176; x > 18; x -= 5) pts.push(x, 52 + Math.sin(x / 26) * 14); drawSnake(g, { pts, r: 19, ang: Math.atan2(pts[1] - pts[3], pts[0] - pts[2]), tone: TONES[S.tone] }, it, 0, 0, null, { k: 1, x: 0, y: 0 }); };
+function row(text, note, input) { const l = el('label', { className: 'set' }, el('span', {}, text, note ? el('small', { textContent: note }) : ''), input); return l; }
+const sw = key => el('input', { type: 'checkbox', className: 'sw', checked: S[key], onchange() { S[key] = this.checked; save(); } });
+const sel = (key, opts) => { const s = el('select', { onchange() { S[key] = this.value; save(); if (key === 'foodColor') renderTab(); if (key === 'res') Q.dirty = true; } }, ...Object.entries(opts).map(([v, n]) => el('option', { value: v, textContent: tr(n) }))); s.value = S[key]; return s; };
+const eatPick = () => { const s = sel('eatSound', Object.fromEntries(Object.entries(EATS).map(([k, e]) => [k, e.n]))); s.addEventListener('change', () => { run = 0; for (const t of [0, 170, 340]) setTimeout(sfx.eat, t); }); return s; };   // hear it on choosing
+const volumeRange = () => { const r = range('volume', 0, 1, .05); r.onchange = () => sfx.kill(); return r; };   // let go of the slider to hear it
+const range = (key, min, max, step) => { const r = el('input', { type: 'range', min, max, step, oninput() { S[key] = +this.value; save(); } }); r.value = S[key]; return r; };
+function renderTab() {
+  for (const k in TABS) { $('tab-' + k).setAttribute('aria-selected', k === tab); $('tab-' + k).textContent = tr(TABS[k]); }
+  $('tabs').style.setProperty('--i', Object.keys(TABS).indexOf(tab)); const open = $('more') && $('more').open;
+  const B = $('body'); B.replaceChildren(); B.scrollTop = 0;
+  if (tab === 'skin') {
+    const tones = el('div', { className: 'tones' });
+    TONES.forEach(([h, s, l, n], i) => { const b = el('button', { type: 'button', className: 'tone', title: tr(n), onclick() { S.tone = i; save(); renderTab(); $('body').querySelectorAll('.tone')[i].focus(); } }); b.style.background = `hsl(${h} ${s}% ${l}%)`; b.setAttribute('aria-label', tr(n)); b.setAttribute('aria-pressed', i === S.tone); tones.append(b); });
+    const box = el('div', { id: 'hueBox', hidden: !(SKINS[S.skin] || {}).hueful }, tones);
+    B.append(...SKIN_GROUPS.flatMap(([n, ks], i) => [lab(n), picks('skin', Object.fromEntries(ks.split(' ').map(k => [k, SKINS[k]])), paintSkin), ...(i ? [] : [box])]), el('p', { className: 'note', textContent: say('העיצוב שבחרת מופיע רק אצלך. שאר השחקנים רואים נחש קלאסי בצבע דומה, והצבע מתעדכן בכניסה הבאה למשחק.', 'Only you see this design. Other players see a classic snake in a similar colour, updated the next time you join.') }));
+  } else if (tab === 'world') {
+    B.append(lab('רקע'), picks('bg', BGS, (g, k) => { const q = BGS[k].w > 800 ? .25 : .6; g.scale(q, q); g.fillStyle = g.createPattern(bgTile(k), 'repeat'); g.fillRect(0, 0, 220 / q, 104 / q); }), ownBox(),
+      lab('אוכל'), picks('food', FOODS, (g, k) => { [20, 130, 210, 300].forEach((h, i) => g.drawImage(foodSprite(h, k), 8 + i * 52, 24 + (i % 2) * 8, 48, 48)); }));
+  } else {
+    const pals = el('input', { type: 'text', value: S.friends, placeholder: say('לדוגמה: נועה, דני', 'For example: Noa, Danny'), autocomplete: 'off', oninput() { S.friends = this.value; setFriends(); save(); } }); pals.setAttribute('aria-label', say('שמות החברים', "Friends' names"));
+    const cols = el('div', { className: 'tones' }), note = (he, en) => el('p', { className: 'note', textContent: say(he, en) }), head = (he, en) => el('div', { className: 'lab', textContent: say(he, en) });
+    ACCENTS.forEach(([c, n], i) => { const b = el('button', { type: 'button', className: 'tone', title: tr(n), onclick() { S.accent = i; save(); setAccent(); [...cols.children].forEach((x, j) => x.setAttribute('aria-pressed', i === j)); } }); b.style.background = c; b.setAttribute('aria-label', tr(n)); b.setAttribute('aria-pressed', c === accent()); cols.append(b); });
+    const aids = el('input', { type: 'checkbox', className: 'sw', checked: S.arrows || S.top3 || S.keys, onchange() { S.arrows = S.top3 = S.keys = this.checked; save(); if (game.on) $('keys').hidden = !S.keys; } });
+    const code = el('input', { type: 'text', placeholder: say('הקוד', 'Code'), autocomplete: 'off' }); code.setAttribute('aria-label', say('הקוד', 'Code'));
+    B.append(head('צבע הממשק', 'Menu colour'), cols,
+      row(say('עוצמת קול', 'Volume'), say('עד הסוף למטה: בלי צלילים', 'All the way down is silent'), volumeRange()),
+      row(say('עזרים על המסך', 'On-screen help'), say('חצים לאוכל, שלושת הגדולים במפה ורשימת המקשים. בזמן המשחק: M לשלושת הגדולים, H למקשים.', 'Food arrows, the top 3 on the map and the key list. During a match: M for the top 3, H for the keys.'), aids),
+      head('חברים', 'Friends'), pals, note('כותבים את שמות הנחשים שלהם, עם פסיק ביניהם. כל חבר מקבל צבע וכוכב, ו־F בזמן המשחק מציג חץ אליו.', "Type their snake names with commas between them. Each friend gets a colour and a star, and F during a match shows an arrow to them."),
+      el('details', { id: 'more', open: !!open }, el('summary', { textContent: say('מתקדם', 'Advanced') }),
+        row(say('חדות', 'Sharpness'), say('אם המשחק מגמגם, כדאי להוריד', 'Lower it if the game stutters'), sel('res', { auto: say('אוטומטית', 'Automatic'), sharp: say('הכי חדה', 'Sharpest'), fast: say('הכי מהירה', 'Fastest') })),
+        row(say('הצגת FPS ופינג', 'Show FPS and ping'), '', sw('fps')), row(say('הצגת השם שלי', 'Show my name'), '', sw('myName')),
+        row(say('סימון ראש של יריב קרוב', "Mark nearby rivals' heads"), say('עיגול אדום וחץ מראים לאן הראש שלו כבר הגיע', 'A red circle and arrow show where the head already is'), sw('heads')),
+        head('לרוב אין צורך לשנות', 'Rarely worth changing'),
+        row(say('צליל אכילה', 'Eating sound'), '', eatPick()),
+        row(say('אזהרה בקצה העולם', 'Edge of the world warning'), '', sw('edgeGlow')),
+        row(say('נחשים רחוקים', 'Distant snakes'), say('נחש שהתרחק נעלם בהדרגה ולא בבת אחת', 'A snake that moves away fades out instead of vanishing'), sw('far')),
+        row(say('השלמת אוכל בזום רחוק', 'Fill in distant food'), say('אוכל משוער באזורים שהשרת לא שולח', "Estimated food where the server doesn't send any"), sw('filler')),
+        row(say('תנועת היריבים', 'Rival movement'), '', sel('view', { smooth: say('חלקה', 'Smooth'), live: say('חיה', 'Live') })),
+        row(say('יריבים עם דוגמאות', 'Patterned rivals'), '', sw('rivalSkins')),
+        row(say('צבעי האוכל', 'Food colours'), '', sel('foodColor', FOOD_COLORS)), row(say('גודל האוכל', 'Food size'), '', range('foodSize', .6, 2, .1)),
+        head('חיבור לאתר המקורי', 'Link to the original site'),
+        el('p', { className: 'note' }, say('בכל משחק כאן נצברים לך מטבעות של gameslither.io, גם בלי לעשות כלום. עד עכשיו: ', 'Every match here earns you gameslither.io coins automatically. So far: '), el('b', { id: 'coins', textContent: (coins || 0).toLocaleString() }), say('. הם שמורים בדפדפן הזה. כדי להשתמש בהם באתר המקורי מחברים פעם אחת בעזרת קוד:', '. They are kept in this browser. To use them on the original site, link the two once with a code:')),
+        row(say('לקחת את המטבעות מכאן', 'Take the coins from here'), say('מקלידים את הקוד באתר המקורי תחת Account, או במחשב אחר. לא לשתף אותו: מי שיש לו הקוד מקבל את המטבעות.', 'Type the code on the original site under Account, or on another computer. Keep it private: whoever has the code gets the coins.'), el('button', { type: 'button', className: 'btn', textContent: say('הצגת קוד', 'Show code'), onclick() { send({ t: 'recoveryCode' }); } })),
+        el('b', { id: 'saveCode', dir: 'ltr', style: 'user-select:all;display:block;text-align:center;font-size:18px' }),
+        el('div', { className: 'set', style: 'border:0;padding-bottom:4px' }, el('span', {}, say('כבר יש לי חשבון שם', 'I already have an account there'), el('small', { textContent: say('יוצרים קוד באתר המקורי תחת Account ומקלידים אותו כאן. מאותו רגע המטבעות ייצברו בחשבון ההוא, והמטבעות שנצברו כאן לפני כן לא עוברים.', 'Create a code on the original site under Account and type it here. From then on coins go to that account; coins earned here before that do not move over.') }))),
+        el('form', { className: 'row', onsubmit(e) { e.preventDefault(); if (code.value.trim()) { linking = true; send({ t: 'recover', code: code.value.trim() }); } } }, code, el('button', { className: 'btn', textContent: say('אישור', 'Use it') }))));
+  }
+}
+// Fixed texts of the page: remember the Hebrew originals once, then fill in the chosen language.
+const fixed = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+while (walk.nextNode()) { const n = walk.currentNode, k = n.data.trim(); if (EN[k]) fixed.push(w => { n.data = w(k); }); }
+for (const a of ['placeholder', 'aria-label', 'title']) for (const e of document.querySelectorAll(`[${a}]`)) { const k = e.getAttribute(a); if (EN[k]) fixed.push(w => e.setAttribute(a, w(k))); }
+function setLang() {
+  document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === 'en' ? 'ltr' : 'rtl';
+  for (const f of fixed) f(tr); $('lang').textContent = say('English', 'עברית'); $('lang').lang = say('en', 'he');
+  if (lobby) $('conn').textContent = inRooms(); else if (ws && ws.readyState === 1) $('conn').textContent = say('מחוברים לשרת', 'Connected');
+  if (coins !== null) setCoins(coins); showBest(); renderTab();
+}
+$('lang').onclick = () => { S.lang = say('en', 'he'); save(); setLang(); };
+function showCode(c) { if ($('saveCode')) $('saveCode').textContent = c; }
+setLang();
+
+const slip = window.slip = { game, Q, S, advance, log: null, trace: null, draw(...a) { drawGame(...a); if (GL) GL.flush(); }, cv, wcv, gl: !!GL, clock, foodMix, liveTo, pet, swimPet, walls, useOwn, get edge() { return edgeSeen; }, set tally(v) { tally = v; }, sfx, mixer, useAudio(c) { ac = c; bus = mixer(c); touched = true; } };   // for measuring in the console
+showBest(); connect(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
